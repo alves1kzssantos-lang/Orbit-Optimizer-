@@ -1,0 +1,2 @@
+-keep class com.orbit.optimizer.** { *; }
+-keepattributes JavascriptInterface

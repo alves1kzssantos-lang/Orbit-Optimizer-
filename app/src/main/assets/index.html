@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Optimizer</title>
+<link rel="stylesheet" href="css/orbit.css">
+</head>
+<body>
+
+<!-- ============ CARREGAMENTO ============ -->
+<div class="scr on center" id="load">
+  <video id="loadvid" autoplay muted playsinline preload="auto"><source src="media/intro.mp4" type="video/mp4"></video>
+  <div id="skip">Entrar ›</div>
+</div>
+
+<!-- ============ CHAVE DE ATIVAÇÃO ============ -->
+<div class="scr center gridbg gate" id="keygate">
+  <div class="box col">
+    <div class="orb orb-xl float"><img src="img/logo-orb.png" alt="Orbit"></div>
+    <div class="h1" style="margin-top:14px">Acesso protegido</div>
+    <div class="muted" style="margin-top:4px;text-align:center;max-width:300px">Este aplicativo é protegido. Digite a chave de ativação para liberar o Orbit Optimizer.</div>
+    <div class="card" style="max-width:360px">
+      <div class="lbl">Chave de ativação</div>
+      <input class="fld mono" id="kg-key" autocapitalize="none" autocomplete="off" placeholder="sua-chave" style="letter-spacing:1px">
+      <div class="loginerr" id="kg-err"></div>
+      <button class="btnp" style="margin-top:6px;width:100%" onclick="doGate()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Desbloquear</button>
+    </div>
+    <div class="hint">Sem a chave correta o app permanece bloqueado.</div>
+  </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div class="scr center gridbg gate" id="login">
+  <div class="box col">
+    <div class="orb orb-xl float"><img src="img/logo-orb.png" alt="Orbit"></div>
+    <div class="h1" style="margin-top:14px">Entrar</div>
+    <div class="muted" style="margin-top:4px;text-align:center">Acesse com o perfil que você recebeu</div>
+    <div class="card">
+      <div class="lbl">Usuário</div><input class="fld" id="lg-user" autocapitalize="none" placeholder="seu_usuario">
+      <div class="lbl">Senha</div><input class="fld" id="lg-pass" type="password" placeholder="••••••••">
+      <div class="loginerr" id="lg-err"></div>
+      <button class="btnp" style="margin-top:6px;width:100%" onclick="doLogin()">Entrar</button>
+    </div>
+    <div class="hint">Não tem acesso? Fale com o suporte pelo WhatsApp.</div>
+  </div>
+</div>
+
+<!-- ============ PAINEL DO DEV (ADMIN) ============ -->
+<div class="scr" id="admin">
+  <div class="badge-corner">ADMIN</div>
+  <div class="main">
+    <div class="adwrap">
+      <div class="adtop">
+        <div class="orb orb-md"><img src="img/logo-orb.png" alt=""></div>
+        <div style="flex:1"><div class="h1" style="font-size:22px">Painel do Dev</div><div class="muted">Crie perfis com plano e validade</div></div>
+        <button class="tbtn" onclick="logout()">Sair</button>
+      </div>
+      <div class="card">
+        <div class="h2" style="margin:0 0 6px">Criar perfil</div>
+        <div class="adgrid">
+          <div><div class="lbl">Nome completo</div><input class="fld" id="ad-name" placeholder="Ex: João Silva"></div>
+          <div><div class="lbl">Usuário (login)</div><input class="fld" id="ad-user" autocapitalize="none" placeholder="joaosilva"></div>
+          <div><div class="lbl">Senha</div><input class="fld" id="ad-pass" placeholder="senha123"></div>
+          <div><div class="lbl">Plano</div><select class="fld" id="ad-plan"><option value="free">Free</option><option value="sig">Signature (50 funções)</option><option value="prm">Premium (90 funções)</option><option value="ult">Ultimate (165 funções)</option></select></div>
+          <div><div class="lbl">Dias de validade</div><input class="fld" id="ad-days" type="number" value="30" min="1"></div>
+          <div><div class="lbl">Foto (opcional)</div><input class="fld" id="ad-photo" type="file" accept="image/*" style="padding:11px 12px;font-size:12px"></div>
+        </div>
+        <div class="loginerr" id="ad-err"></div>
+        <button class="btnp" style="margin-top:12px;width:100%" onclick="createProfile()">Criar perfil</button>
+        <div class="muted" style="margin-top:8px">Ultimate ignora os dias (permanente). Os demais expiram após os dias.</div>
+      </div>
+      <div class="h2" style="margin-top:20px">Perfis criados (<span id="ad-count">0</span>)</div>
+      <div id="ad-list"></div>
+      <div class="card" style="margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6">Por enquanto os perfis ficam salvos neste aparelho/navegador (funciona de verdade pra testar e pra vender localmente). Pra login funcionar em qualquer celular do cliente e não resetar ao reinstalar, o próximo passo é ligar no servidor online — aí esse mesmo painel cria as contas na nuvem.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="scr" id="app">
+
+  <!-- Barra lateral: trilho no celular, completa no desktop -->
+  <nav class="side" id="side" aria-label="Menu principal">
+    <div class="side-head">
+      <div class="orb orb-sm"><img src="img/logo-orb.png" alt="Orbit"></div>
+      <div class="side-brand"><b>Orbit Optimizer</b><span>Desempenho real</span></div>
+      <button class="side-collapse" id="sideCollapse" title="Recolher menu ( [ )" aria-label="Recolher menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    </div>
+    <button class="side-search" id="sideSearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar funções e telas<span class="kbd">Ctrl K</span></button>
+    <div id="navItems"></div>
+    <div class="side-foot">
+      <div class="side-user" id="sideUser" title="Sair">
+        <div class="uav" id="u-av">U</div>
+        <div class="su-info"><div class="uname" id="u-name">Usuário</div><div class="uplan" id="u-plan">Free</div></div>
+        <svg class="su-logout" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+      <div class="side-ver" id="appVer">2.0</div>
+    </div>
+  </nav>
+
+  <div class="main" id="main">
+    <div class="wrap">
+      <div class="top">
+        <div class="ttl"><b id="pageTitle">Início</b><span id="pageSub">Leitura ao vivo do aparelho</span></div>
+        <span class="srcpill" id="srcPill">—</span>
+        <button class="tbtn icon mob" id="topSearch" aria-label="Buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="tbtn dev" onclick="openDev()">DEVMODE</button>
+      </div>
+
+      <!-- INÍCIO -->
+      <section class="page on" id="p-home">
+        <div class="grid g-hero">
+          <div class="card glow">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20v-8M10 20V8M15 20V4M20 20v-6"/></svg> Índice Orbit<span class="sp"></span><span class="muted" id="scoreWhen"></span></div>
+            <div style="margin-top:8px"><div class="score"><span id="score">—</span><small>/100</small></div></div>
+            <div class="scoreparts" id="scoreParts"></div>
+            <div class="scorehint">Nota calculada agora com a RAM livre, o espaço livre, a temperatura e a bateria do seu aparelho.</div>
+            <button class="optbtn" id="optbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Otimizar agora</button>
+            <div id="optprog" class="hidden"><div class="prog"><div class="progfill" id="optfill"></div></div><div class="pstep mono" id="optstep"></div></div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/></svg> Memória RAM</div>
+            <div style="display:flex;align-items:center;gap:14px;margin-top:12px">
+              <div class="ring"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="#18241c" stroke-width="9"/><circle class="fg" id="ramring" cx="48" cy="48" r="40" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg><div class="rt"><div class="rv2"><span id="ramp">—</span>%</div><div class="rl">em uso</div></div></div>
+              <div><div style="font-size:24px;font-weight:800" id="ramUsed">—</div><div class="muted" id="ramTotal">lendo…</div><div class="muted" id="ramFree" style="margin-top:4px"></div></div>
+            </div>
+            <svg class="spark" id="ramSpark" viewBox="0 0 120 26" preserveAspectRatio="none" style="margin-top:12px"></svg>
+          </div>
+        </div>
+        <div class="grid g-stats" style="margin-top:12px" id="tiles"></div>
+        <div class="resultcard" id="resultCard">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div><div style="font-weight:700;font-size:14px" id="resTitle">Pronto para otimizar</div><div class="muted" id="resMsg">Toque em "Otimizar agora" para fechar apps em segundo plano e medir a RAM liberada.</div></div>
+        </div>
+      </section>
+
+      <!-- DESEMPENHO -->
+      <section class="page" id="p-perf">
+        <div class="grid g-hero">
+          <div class="card glow">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15 12h.01M18 12h.01"/></svg> Game Boost<span class="sp"></span></div>
+            <div class="muted" style="margin-top:6px;line-height:1.5">Aplica ajustes reais do sistema para jogar. Tudo fica no Histórico e pode ser restaurado.</div>
+            <button class="optbtn" id="gbBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15 12h.01M18 12h.01"/></svg> Game Boost</button>
+            <div id="gbSteps" style="margin-top:10px"></div>
+            <div class="muted" id="gbMsg" style="margin-top:8px"></div>
+            <div class="hidden" id="gbPerms" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btng sm" id="gbPermWrite">Liberar: modificar configurações</button>
+              <button class="btng sm" id="gbPermDnd">Liberar: Não perturbe</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a2 2 0 0 1 2 2v8a4 4 0 1 1-4 0V5a2 2 0 0 1 2-2z"/></svg> Temperaturas<span class="sp"></span><span class="muted">ao vivo</span></div>
+            <div id="tempBox" style="margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="grid g-hero" style="margin-top:12px">
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg> Limpeza de rede</div>
+            <div class="muted" style="margin-top:6px;line-height:1.5">Mede o ping, encerra o que está usando a rede em segundo plano e mede de novo.</div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btnp" id="ncBtn" style="flex:1;min-width:160px;height:44px;font-size:14px">Limpar rede</button><button class="btng" id="ncReconnect">Reconectar rede</button></div>
+            <div class="term mono" id="ncOut" style="height:auto;min-height:90px">&gt; pronto</div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg> Histórico<span class="sp"></span><button class="btng sm" id="histClear">Limpar</button></div>
+            <div id="histList" style="margin-top:6px;max-height:380px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORBIT LEGACY -->
+      <section class="page" id="p-legacy">
+        <div class="card glow">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div class="orb orb-md"><img src="img/logo-orb.png" alt=""></div>
+            <div style="flex:1;min-width:200px"><div style="font-size:18px;font-weight:800">Orbit Legacy</div><div class="muted" style="line-height:1.5">Varredura geral: procura tudo o que está atrapalhando seus jogos e o que pode estar esquentando o aparelho.</div></div>
+            <div style="text-align:right"><div class="score" style="font-size:44px"><span id="lgScore">—</span><small style="font-size:18px">/100</small></div><div class="muted" id="lgSummary">condição para jogar</div></div>
+          </div>
+          <div class="prog"><div class="progfill" id="lgFill"></div></div>
+          <div class="pstep mono" id="lgStep"></div>
+          <button class="optbtn" id="lgBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg> Escanear agora</button>
+        </div>
+        <div id="lgResult"></div>
+      </section>
+
+      <!-- HARDWARE E BIOS -->
+      <section class="page" id="p-hw">
+        <div class="card hidden" id="hwLock" style="text-align:center;padding:30px 16px">
+          <div style="font-size:16px;font-weight:800">Recurso Pro</div>
+          <div class="muted" style="margin-top:6px">O passo a passo de Hardware e BIOS faz parte dos planos Premium e Ultimate.</div>
+        </div>
+        <div id="hwBody">
+          <div class="card glow">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btnp" id="hwPdf" style="flex:1;min-width:180px;height:46px;font-size:14px">Baixar guia em PDF</button>
+              <button class="btng" id="hwBios" style="flex:1;min-width:180px;height:46px">Reiniciar direto na BIOS</button>
+            </div>
+          </div>
+          <div id="hwGuide"></div>
+        </div>
+      </section>
+
+      <!-- FUNÇÕES -->
+      <section class="page" id="p-funcs">
+        <div class="fhead">
+          <div class="h2" id="catTitle">Memória</div>
+          <input class="fsearch" id="fsearch" placeholder="Filtrar nesta lista…" autocomplete="off">
+          <div class="muted"><span id="availCount">0</span>/165 no seu plano</div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="chips" id="chips"></div>
+        <div class="flist" id="flist"></div>
+      </section>
+
+      <!-- MODO JOGO -->
+      <section class="page" id="p-game">
+        <div class="muted" style="margin-bottom:12px">Cores mais vivas só enquanto você joga. Ao sair, volta ao normal.</div>
+        <div class="cmp" id="cmp"><canvas class="before" id="cbefore"></canvas><canvas class="after" id="cafter"></canvas><div class="tag" style="left:10px">ANTES</div><div class="tag" id="aftertag" style="right:10px;color:var(--green)">DEPOIS +100%</div><div class="divd" id="divd"></div><div class="knob" id="knob">⇄</div></div>
+        <div class="muted" style="margin-top:6px">Prévia ilustrativa. O resultado real depende do seu monitor.</div>
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;align-items:center"><div style="flex:1"><div class="muted">INTENSIDADE</div><div id="intlabel" style="color:var(--green);font-weight:700">Intenso</div></div><div style="font-size:40px;font-weight:900">+<span id="intval">100</span><small style="font-size:18px">%</small></div></div>
+          <input class="slider" id="satslider" type="range" min="0" max="100" value="100">
+          <div class="presets" id="presets"></div>
+        </div>
+      </section>
+
+      <!-- BOOST -->
+      <section class="page" id="p-boost">
+        <div class="card" style="text-align:center">
+          <button class="boostbtn" id="boostbtn">BOOST<small id="boostsub">toque para turbinar</small></button>
+          <div class="bstat">
+            <div class="card"><div class="bval" id="b-ram">—</div><div class="muted">RAM liberada (medida)</div></div>
+            <div class="card"><div class="bval" id="b-apps">—</div><div class="muted">apps encerrados</div></div>
+            <div class="card"><div class="bval" id="b-cache">—</div><div class="muted">cache do Orbit</div></div>
+          </div>
+          <div class="note" id="boostNote">O Boost encerra apps em segundo plano e mede a RAM livre antes e depois. O app que você está usando e os serviços do sistema não são tocados.</div>
+        </div>
+      </section>
+
+      <!-- PLANOS -->
+      <section class="page" id="p-plans">
+        <div class="muted" style="margin-bottom:12px">Seu plano: <b style="color:var(--green)" id="planName">Free</b> · <span id="planDays"></span></div>
+        <div class="pgrid" id="pgrid"></div>
+      </section>
+
+      <!-- SOBRE -->
+      <section class="page" id="p-about">
+        <div class="card" style="font-size:13px;line-height:1.6;color:#c9d3cc">Orbit Optimizer <span id="aboutVer">2.0</span> · Android 7+ e PC. 165 funções em 15 categorias pra deixar aparelhos fracos rápidos: memória, CPU, jogos, bateria, rede e mais, além do Modo Jogo com saturação.</div>
+        <div class="card" style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--mut)" id="aboutCounts"></div>
+        <div class="card" style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--mut)">
+          <b style="color:#c9d3cc">Atalhos no computador</b><br>
+          <span class="kbd">Ctrl K</span> buscar funções e telas · <span class="kbd">Alt 1–9</span> trocar de tela · <span class="kbd">[</span> recolher o menu · <span class="kbd">Esc</span> fechar janelas
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ JANELAS ============ -->
+<div class="ov" id="devov"><div class="sheet"><div class="shhead"><div class="h2">DEVMODE</div><button class="x" onclick="closeDev()" aria-label="Fechar">×</button></div><div class="muted" style="line-height:1.5">Libera as 165 funções nesta sessão, ignorando o plano, e roda um diagnóstico completo do aparelho.</div><div class="prog" style="margin-top:12px"><div class="progfill" id="devfill"></div></div><div class="muted" style="margin-top:6px" id="devcount">pronto</div><div class="term mono" id="devterm">&gt; aguardando comando</div><button class="optbtn" id="devbtn" onclick="runDev()">LIBERAR TUDO E DIAGNOSTICAR</button></div></div>
+
+<div class="ov" id="sheetov"><div class="sheet"><div class="shhead"><div class="h2" id="shTitle">—</div><button class="x" id="shClose" aria-label="Fechar">×</button></div><div class="shbody" id="shBody"></div></div></div>
+
+<div class="pal" id="pal"><div class="palbox">
+  <div class="palin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="palInput" placeholder="Buscar função, tela ou ação…" autocomplete="off"></div>
+  <div class="palres" id="palRes"></div>
+  <div class="palfoot"><span><span class="kbd">↑</span><span class="kbd">↓</span> navegar</span><span><span class="kbd">Enter</span> abrir</span><span><span class="kbd">Esc</span> fechar</span></div>
+</div></div>
+
+<div id="fs"><canvas id="fsCanvas"></canvas><button class="fsx" id="fsClose">Fechar</button><div class="fsh" id="fsHint"></div></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<!-- Ordem importa: utilidades → dados → login → telas → menu → início -->
+<script src="js/core.js"></script>
+<script src="js/native.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/performance.js"></script>
+<script src="js/hwguide.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
