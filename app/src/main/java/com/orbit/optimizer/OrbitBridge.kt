@@ -586,4 +586,11 @@ class OrbitBridge(private val activity: Activity) {
         }
         put("saved", "Download/$name")
     }
+
+    // ---------- keys ----------
+
+    /** Confere uma key do Orbit. Devolve o conteúdo (nome, plano, validade…) ou {"error":"invalid"}. */
+    @JavascriptInterface
+    fun verifyKey(key: String): String =
+        OrbitLicense.verify(key)?.toString() ?: JSONObject().put("error", "invalid").toString()
 }

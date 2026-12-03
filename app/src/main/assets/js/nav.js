@@ -25,7 +25,32 @@ function buildNav() {
       svgIcon(p[3], 20) + '<span class="nl">' + p[1] + '</span>' +
       (p[0] === 'funcs' ? '<span class="ncount" id="navFnCount"></span>' : '<span class="nk kbd">Alt ' + (i + 1) + '</span>') + '</button>';
   });
-  $('navItems').innerHTML = html;
+  $('navItems').innerHTML = '<div id="navPill"></div>' + html;
+  // ordem da animação de entrada do menu
+  var k = 0;
+  document.querySelectorAll('#side .side-head, #side .side-search, #side .side-sec, #side .nav-item, #side .side-foot')
+    .forEach(function (el) { el.style.setProperty('--i', k++); });
+}
+
+/** Leva a pílula verde até o item ativo. */
+function movePill() {
+  var pill = $('navPill'), on = document.querySelector('.nav-item.on');
+  if (!pill || !on) return;
+  pill.style.height = on.offsetHeight + 'px';
+  pill.style.transform = 'translate3d(0,' + on.offsetTop + 'px,0)';
+}
+addEventListener('resize', function () { requestAnimationFrame(movePill); });
+
+/** Faz os blocos da tela subirem em sequência. */
+function animateIn(section) {
+  var items = section.querySelectorAll(':scope > *, :scope > .grid > *, :scope > #hwBody > *, :scope > #hwGuide > *');
+  var k = 0;
+  items.forEach(function (el) {
+    if (el.classList.contains('grid') || el.id === 'hwBody' || el.id === 'hwGuide') return;
+    el.classList.remove('rise'); el.style.setProperty('--i', Math.min(k++, 12));
+  });
+  void section.offsetWidth; // reinicia a animação
+  items.forEach(function (el) { if (!el.classList.contains('grid') && el.id !== 'hwBody' && el.id !== 'hwGuide') el.classList.add('rise'); });
 }
 
 function setPage(id) {
@@ -34,7 +59,10 @@ function setPage(id) {
   document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
   document.querySelectorAll('.page').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + id); });
   $('pageTitle').textContent = p[1]; $('pageSub').textContent = p[2];
+  var ttl = document.querySelector('.top .ttl'); ttl.classList.remove('swap'); void ttl.offsetWidth; ttl.classList.add('swap');
   $('main').scrollTop = 0;
+  movePill();
+  animateIn($('p-' + id));
   if (id === 'home') refreshDash();
   if (id === 'game') initGame();
   if (id === 'funcs') renderFuncs();
@@ -46,7 +74,7 @@ function setPage(id) {
 $('navItems').addEventListener('click', function (e) {
   var b = e.target.closest('.nav-item'); if (b) setPage(b.dataset.tab);
 });
-$('sideUser').addEventListener('click', function () { stopDash(); logout(); });
+$('sideUser').addEventListener('click', function () { setPage('plans'); setTimeout(function () { $('keyInput').focus(); }, 350); });
 
 /* ---------- recolher a barra (desktop) ---------- */
 function setMini(on) { $('app').classList.toggle('mini', on); Store.set('orbit_side_mini', on); }
@@ -76,6 +104,7 @@ var Palette = (function () {
     var list = PAGES.map(function (p, i) { return { g: 'Telas', t: p[1], s: p[2], ic: String(i + 1), run: function () { setPage(p[0]); } }; });
     list.push({ g: 'Ações', t: 'Otimizar agora', s: 'Boost + cache + nova nota', ic: '⚡', run: function () { ACTIONS.optimize(); } });
     list.push({ g: 'Ações', t: 'Pontuação Orbit', s: 'Benchmark completo', ic: '★', run: function () { TOOLS.bscore(); } });
+    list.push({ g: 'Ações', t: 'Resgatar key', s: 'Ativar plano com a key recebida', ic: '⚿', run: function () { setPage('plans'); setTimeout(function () { $('keyInput').focus(); }, 350); } });
     list.push({ g: 'Ações', t: 'Exportar relatório', s: 'Ficha completa do aparelho', ic: '↗', run: function () { ACTIONS.report(); } });
     ALL.forEach(function (f) {
       list.push({ g: 'Funções', t: f.n, s: f.catName + ' · ' + f.d + ' · ' + KIND[f.kind][0] + (fnUnlocked(f) ? '' : ' · ' + TIERL[f.tier][0]), ic: ('00' + f.num).slice(-3), run: function () { runFunction(f); } });

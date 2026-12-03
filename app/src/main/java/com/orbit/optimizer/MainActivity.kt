@@ -15,8 +15,8 @@ import android.webkit.WebViewClient
 
 /**
  * Orbit Optimizer — casca nativa que carrega o app web embutido
- * (file:///android_asset/index.html). A trava por chave de ativação,
- * o login e todas as telas ficam em assets/ (index.html, css/, js/).
+ * (file:///android_asset/index.html). O plano vem de uma key assinada
+ * (OrbitLicense); as telas ficam em assets/ (index.html, css/, js/).
  * A leitura do aparelho e as ações reais ficam em OrbitBridge.
  */
 class MainActivity : Activity() {

@@ -29,6 +29,16 @@ códigos/chave de acesso.
 - Reiniciar na BIOS: arquivo .bat para Windows (`shutdown /r /fw /t 0`); no
   celular o botão só explica (celular não tem BIOS).
 
+## Rodada 3 (2.2 — sem login, keys assinadas, Orbit Keys)
+- Login, chave fixa de ativação e Painel do Dev removidos; app abre direto (Free).
+- Keys ORB1.<conteúdo>.<assinatura> (ECDSA P-256, r||s). Optimizer confere em
+  OrbitLicense.kt (Android) e WebCrypto (navegador). DEVMODE só no plano Dev.
+- Novo módulo keygen/ (Orbit Keys): PIN, gerar, histórico, conferir, enviar.
+- Testado: algoritmo raw↔DER com o JDK (300/300); key gerada pelo fluxo do
+  Orbit Keys ativa no Optimizer; key adulterada e vencida são recusadas.
+- Pendente: segredo ORBIT_SIGNING_KEY no GitHub (o dono precisa criar) e
+  repositório privado para baixar o Orbit Keys.
+
 ## Verificado
 - `node --check` em todos os JS: ok.
 - Navegador (Chromium/Playwright), sem ponte: login, todas as telas e todas as

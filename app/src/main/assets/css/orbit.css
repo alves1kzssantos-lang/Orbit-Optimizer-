@@ -348,3 +348,86 @@ input,select{font:inherit;outline:none}
 .guide table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
 .guide td{padding:7px 4px;border-bottom:1px solid #111c15;color:#c9d3cc}
 .guide td:last-child{text-align:right;font-weight:700;color:var(--txt)}
+
+/* =========================================================
+   MOVIMENTO 2.2 — só opacity/transform (leve até em celular fraco)
+   ========================================================= */
+:root{--spring:cubic-bezier(.16,1,.3,1);--bounce:cubic-bezier(.34,1.32,.64,1)}
+
+/* fundo vivo atrás do app */
+#app::before,#app::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
+#app::before{width:46vmax;height:46vmax;left:30%;top:-22vmax;background:radial-gradient(closest-side,rgba(57,228,107,.16),transparent);animation:auraA 18s ease-in-out infinite alternate}
+#app::after{width:38vmax;height:38vmax;right:-12vmax;bottom:-18vmax;background:radial-gradient(closest-side,rgba(60,140,255,.10),transparent);animation:auraB 22s ease-in-out infinite alternate}
+@keyframes auraA{to{transform:translate3d(-12vmax,8vmax,0) scale(1.15)}}
+@keyframes auraB{to{transform:translate3d(-10vmax,-6vmax,0) scale(.9)}}
+.side,.main{position:relative;z-index:1}
+
+/* entrada depois do vídeo */
+#boot{position:fixed;inset:0;z-index:55;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#boot.on{display:flex}
+#boot .boot-orb{width:118px;height:118px;animation:bootOrb 1.1s var(--spring) both}
+#boot .boot-name{font-size:22px;font-weight:800;letter-spacing:.5px;animation:bootName 1s .25s var(--spring) both}
+#boot .boot-line{width:160px;height:3px;border-radius:3px;background:#13201a;overflow:hidden;animation:fadeIn .4s .35s both}
+#boot .boot-line i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--greend),var(--green2));box-shadow:0 0 12px var(--green);transform-origin:left;animation:bootLine .9s .4s var(--spring) both}
+#boot.out{animation:bootOut .55s var(--spring) forwards}
+@keyframes bootOrb{from{opacity:0;transform:scale(.55) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes bootName{from{opacity:0;transform:translateY(10px);letter-spacing:6px}to{opacity:1;transform:none}}
+@keyframes bootLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bootOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+/* menu entrando */
+#app.enter .side{animation:sideIn .7s var(--spring) both}
+#app.enter .side-head,#app.enter .side-search,#app.enter .side-sec,#app.enter .nav-item,#app.enter .side-foot{animation:riseIn .6s var(--spring) both;animation-delay:calc(120ms + var(--i,0) * 40ms)}
+#app.enter .top{animation:dropIn .6s .15s var(--spring) both}
+@keyframes sideIn{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes dropIn{from{opacity:0;transform:translate3d(0,-10px,0)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:none}}
+
+/* conteúdo de cada tela sobe em sequência */
+.page.on{animation:none}
+.rise{animation:riseIn .62s var(--spring) both;animation-delay:calc(var(--i,0) * 55ms)}
+.top .ttl.swap b,.top .ttl.swap span{animation:riseIn .45s var(--spring) both}
+.top .ttl.swap span{animation-delay:60ms}
+
+/* pílula do menu que desliza até o item ativo */
+#navItems{position:relative}
+#navPill{position:absolute;left:0;right:0;top:0;height:46px;border-radius:14px;background:rgba(57,228,107,.12);border:1px solid #2a5c38;box-shadow:0 0 24px rgba(57,228,107,.12);transition:transform .5s var(--bounce),height .3s var(--spring),opacity .3s;pointer-events:none;z-index:0}
+#navPill::before{content:"";position:absolute;left:-11px;top:50%;transform:translateY(-50%);width:3px;height:22px;border-radius:3px;background:var(--green);box-shadow:0 0 10px var(--green)}
+.nav-item{z-index:1;background:transparent!important;border-color:transparent!important}
+.nav-item.on::before{display:none}
+.nav-item svg{transition:transform .35s var(--bounce)}
+.nav-item:hover svg{transform:scale(1.12)}
+.nav-item.on svg{transform:scale(1.08)}
+
+/* luz que segue o dedo/mouse nos cartões */
+.card::before,.tile::before,.fr::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(57,228,107,.10),transparent 45%)}
+.tile,.fr{position:relative;overflow:hidden}
+.card:hover::before,.tile:hover::before,.fr:hover::before{opacity:1}
+.card,.tile,.fr,.pcard,.preset,.lgitem{transition:transform .35s var(--spring),border-color .25s,box-shadow .35s}
+@media (hover:hover){.tile:hover,.pcard:hover,.lgitem:hover{transform:translate3d(0,-3px,0);box-shadow:0 14px 34px rgba(0,0,0,.45)}}
+
+/* botões */
+.btnp,.optbtn{position:relative;overflow:hidden;transition:transform .2s var(--bounce),box-shadow .3s,opacity .2s}
+.btnp::after,.optbtn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:shine 4.5s 1.5s ease-in-out infinite}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+@media (hover:hover){.btnp:hover,.optbtn:hover{box-shadow:0 12px 34px rgba(57,228,107,.45);transform:translate3d(0,-1px,0)}}
+.btnp:active,.optbtn:active,.btng:active,.frun:active,.chip:active,.tbtn:active{transform:scale(.95)}
+.btng,.frun,.chip,.tbtn{transition:transform .2s var(--bounce),background .2s,border-color .2s,color .2s}
+
+/* janelas e avisos com mola */
+.sheet{animation:up .5s var(--spring)}
+.palbox{animation:up .35s var(--spring)}
+.toast{transition:transform .45s var(--bounce),opacity .25s}
+
+/* números que acabaram de mudar dão um pulso */
+.pulse{animation:pulse .6s var(--spring)}
+@keyframes pulse{0%{transform:scale(1)}35%{transform:scale(1.07);color:var(--greenl)}100%{transform:scale(1)}}
+.tv span,.score span,.bval{display:inline-block}
+
+/* key */
+.keyin{height:auto;padding:12px 14px;font-size:12px;line-height:1.5;resize:none;margin-top:12px;word-break:break-all}
+.keyowner{margin-top:12px;padding:12px;border-radius:14px;border:1px solid #2a5c38;background:rgba(57,228,107,.07);font-size:13px;line-height:1.6}
+.keyowner b{color:var(--greenl)}
+.pcard.dev{border-color:#4a3a1a;background:linear-gradient(160deg,rgba(243,198,107,.08),var(--card))}
+
+@media (prefers-reduced-motion:reduce){#app::before,#app::after{animation:none}.btnp::after,.optbtn::after{display:none}}

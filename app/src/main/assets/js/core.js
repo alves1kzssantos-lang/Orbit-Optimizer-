@@ -66,7 +66,7 @@ function toast(msg) {
 
 /** Troca a tela inteira (carregamento, chave, login, admin, app). */
 function show(id) {
-  ['load', 'keygate', 'login', 'admin', 'app'].forEach(function (s) {
+  ['load', 'app'].forEach(function (s) {
     $(s).classList.toggle('on', s === id);
   });
 }

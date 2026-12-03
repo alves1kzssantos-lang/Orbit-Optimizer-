@@ -18,7 +18,11 @@ Versão 2.0:
   **Limpeza de rede** (ping antes/depois) e **Temperaturas** (bateria, CPU, GPU, carcaça, modem)
 - **Orbit Legacy**: varredura de 19 verificações do que atrapalha o jogo e do que esquenta
 - **Hardware e BIOS (Pro)**: passo a passo, guia em PDF e reinício direto na BIOS (PC)
-- Trava por **chave de ativação**; login do admin guardado só como hash; sem dica de senha na tela
+- **Sem login**: o app abre direto no plano Free. O plano vem de uma **key assinada**
+  (ECDSA P-256) gerada no app **Orbit Keys** (pasta `keygen/`), com nome, usuário,
+  contato, plano e validade. Key alterada ou inventada não ativa nada.
+- Entrada animada (logo → menu em sequência), pílula deslizante no menu, luz que
+  segue o dedo nos cartões, números com pulso — tudo só com opacity/transform
 - Modo Jogo / Saturação, DevMode (libera tudo na sessão + diagnóstico), vídeo de abertura
 
 ## Chaves e acessos (mude antes de publicar)
@@ -97,3 +101,14 @@ da função por `i:`, `a:`, `t:` ou `s:` e implemente a leitura/ação correspon
 - Pacote: `com.orbit.optimizer`
 
 Para regerar o PDF depois de mudar o texto do guia: `python3 tools/gerar_guia_pdf.py`.
+
+
+## Keys (Orbit Keys)
+
+- O app **Orbit Keys** (`keygen/`) assina as keys com a chave **privada**, que vem do
+  segredo `ORBIT_SIGNING_KEY` do GitHub (Settings › Secrets and variables › Actions).
+  Sem esse segredo, o Orbit Keys abre mas não consegue gerar keys.
+- O Orbit Optimizer só tem a chave **pública** (`OrbitLicense.kt` e `js/license.js`):
+  confere, mas não cria keys.
+- O APK do Orbit Keys só é publicado pelo build quando o repositório é **privado**.
+- Limite: sem servidor, a mesma key funciona em mais de um aparelho até vencer.

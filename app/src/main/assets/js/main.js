@@ -1,31 +1,54 @@
 /* =========================================================
-   main.js — abertura do app e montagem depois do login
+   main.js — abertura do app (sem login)
+   vídeo → entrada animada → menu
    ========================================================= */
 
-var APP_VERSION = '2.0';
+var APP_VERSION = '2.2';
 
-/* ---------- vídeo de abertura → chave → login (igual à 1.0) ---------- */
+/* ---------- vídeo de abertura ---------- */
 var vid = $('loadvid'), skip = $('skip'), entered = false;
-function afterLoad() { if (entered) return; entered = true; show(isUnlocked() ? 'login' : 'keygate'); }
+function afterLoad() {
+  if (entered) return; entered = true;
+  License.load(function (u, warn) {
+    initApp();
+    playEntrance();
+    if (warn) setTimeout(function () { toast(warn); }, 1600);
+  });
+}
 vid.addEventListener('ended', afterLoad);
 vid.play().catch(function () {});
 setTimeout(function () { skip.classList.add('show'); }, 1200);
 skip.addEventListener('click', afterLoad);
 setTimeout(function () { if (!entered) afterLoad(); }, 7000);
 
-/* Enter envia os formulários de chave e login */
-$('kg-key').addEventListener('keydown', function (e) { if (e.key === 'Enter') doGate(); });
-$('lg-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+/* ---------- entrada: logo → menu em sequência ---------- */
+function playEntrance() {
+  var boot = $('boot');
+  boot.classList.add('on');
+  show('app');
+  $('load').classList.remove('on');
+  setTimeout(function () {
+    boot.classList.add('out');
+    $('app').classList.add('enter');
+    movePill();
+    animateIn($('p-' + curPage));
+    setTimeout(function () { boot.classList.remove('on', 'out'); $('app').classList.remove('enter'); }, 1400);
+  }, 1300);
+}
 
-/* ---------- chamado pelo login (auth.js) ---------- */
-function initApp() {
-  // cartão do usuário
+/* ---------- usuário atual na tela ---------- */
+function applyUser() {
   $('u-name').textContent = cur.name;
-  $('u-plan').textContent = PLANLBL[cur.plan] + (cur.plan === 'ult' ? '' : (cur.days > 0 ? ' · ' + cur.days + 'd' : ' · expirado'));
-  var av = $('u-av');
-  if (cur.avatar) av.innerHTML = '<img src="' + esc(cur.avatar) + '" alt="">';
-  else av.textContent = (cur.name[0] || 'U').toUpperCase();
+  $('u-plan').textContent = PLANLBL[cur.plan] + (cur.plan === 'free' ? ' · toque para ativar' : (cur.permanent ? '' : ' · ' + cur.days + 'd'));
+  $('u-av').textContent = (cur.name[0] || 'O').toUpperCase();
+  $('devBtn').classList.toggle('hidden', cur.plan !== 'dev');
+  if (cur.plan !== 'dev') devUnlocked = false;
+  $('navFnCount').textContent = ALL.filter(fnUnlocked).length;
+  renderPlans(); renderFuncs(); renderHw();
+}
 
+/* ---------- monta o app ---------- */
+function initApp() {
   devUnlocked = false;
   $('devbtn').textContent = 'LIBERAR TUDO E DIAGNOSTICAR';
   $('devfill').style.width = '0'; $('devcount').textContent = 'pronto'; $('devterm').innerHTML = '&gt; aguardando comando';
@@ -33,13 +56,31 @@ function initApp() {
   $('appVer').textContent = APP_VERSION; $('aboutVer').textContent = APP_VERSION;
   setMini(!!Store.get('orbit_side_mini', false));
 
-  buildNav(); buildTiles(); buildChips(); renderFuncs(); renderPlans(); renderAbout(); renderLastBoost();
-  renderHwGuide(); renderHistory(); renderHw();
+  buildNav(); buildTiles(); buildChips(); renderAbout(); renderLastBoost();
+  renderHwGuide(); renderHistory();
+  applyUser();
   var lg = Store.get('orbit_legacy_last', null);
   if (lg) { $('lgScore').textContent = lg.cond; $('lgSummary').textContent = 'última varredura: ' + new Date(lg.at).toLocaleString('pt-BR'); }
-  $('navFnCount').textContent = ALL.filter(fnUnlocked).length;
   $('optbtn').onclick = runOptimize;
 
   setPage(Store.get('orbit_page', 'home'));
   startDash();
 }
+
+/* ---------- luz que acompanha o dedo/mouse nos cartões ---------- */
+(function () {
+  var last = null, scheduled = false;
+  document.addEventListener('pointermove', function (e) {
+    last = e;
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      var el = last.target.closest && last.target.closest('.card, .tile, .fr');
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (last.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (last.clientY - r.top) + 'px');
+    });
+  }, { passive: true });
+})();

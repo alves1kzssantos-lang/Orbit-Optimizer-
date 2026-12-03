@@ -17,13 +17,26 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK
+      - name: Build debug APKs (Orbit Optimizer + Orbit Keys)
+        env:
+          # chave privada das keys (Settings › Secrets and variables › Actions)
+          ORBIT_SIGNING_KEY: ${{ secrets.ORBIT_SIGNING_KEY }}
         run: ./gradlew --no-daemon assembleDebug
       - name: Upload APK (artifact)
         uses: actions/upload-artifact@v4
         with:
           name: orbit-optimizer-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      # O Orbit Keys cria keys: só é publicado se o repositório for PRIVADO.
+      - name: Upload Orbit Keys (só em repositório privado)
+        if: github.event.repository.private
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-keys-debug
+          path: keygen/build/outputs/apk/debug/keygen-debug.apk
+      - name: Aviso sobre o Orbit Keys
+        if: ${{ !github.event.repository.private }}
+        run: echo "::warning::Repositório público — o APK do Orbit Keys NÃO foi publicado. Deixe o repositório privado para baixá-lo."
       - name: Publish latest release (baixar direto no celular)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: softprops/action-gh-release@v2

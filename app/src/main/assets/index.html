@@ -14,67 +14,11 @@
   <div id="skip">Entrar ›</div>
 </div>
 
-<!-- ============ CHAVE DE ATIVAÇÃO ============ -->
-<div class="scr center gridbg gate" id="keygate">
-  <div class="box col">
-    <div class="orb orb-xl float"><img src="img/logo-orb.png" alt="Orbit"></div>
-    <div class="h1" style="margin-top:14px">Acesso protegido</div>
-    <div class="muted" style="margin-top:4px;text-align:center;max-width:300px">Este aplicativo é protegido. Digite a chave de ativação para liberar o Orbit Optimizer.</div>
-    <div class="card" style="max-width:360px">
-      <div class="lbl">Chave de ativação</div>
-      <input class="fld mono" id="kg-key" autocapitalize="none" autocomplete="off" placeholder="sua-chave" style="letter-spacing:1px">
-      <div class="loginerr" id="kg-err"></div>
-      <button class="btnp" style="margin-top:6px;width:100%" onclick="doGate()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Desbloquear</button>
-    </div>
-    <div class="hint">Sem a chave correta o app permanece bloqueado.</div>
-  </div>
-</div>
-
-<!-- ============ LOGIN ============ -->
-<div class="scr center gridbg gate" id="login">
-  <div class="box col">
-    <div class="orb orb-xl float"><img src="img/logo-orb.png" alt="Orbit"></div>
-    <div class="h1" style="margin-top:14px">Entrar</div>
-    <div class="muted" style="margin-top:4px;text-align:center">Acesse com o perfil que você recebeu</div>
-    <div class="card">
-      <div class="lbl">Usuário</div><input class="fld" id="lg-user" autocapitalize="none" placeholder="seu_usuario">
-      <div class="lbl">Senha</div><input class="fld" id="lg-pass" type="password" placeholder="••••••••">
-      <div class="loginerr" id="lg-err"></div>
-      <button class="btnp" style="margin-top:6px;width:100%" onclick="doLogin()">Entrar</button>
-    </div>
-    <div class="hint">Não tem acesso? Fale com o suporte pelo WhatsApp.</div>
-  </div>
-</div>
-
-<!-- ============ PAINEL DO DEV (ADMIN) ============ -->
-<div class="scr" id="admin">
-  <div class="badge-corner">ADMIN</div>
-  <div class="main">
-    <div class="adwrap">
-      <div class="adtop">
-        <div class="orb orb-md"><img src="img/logo-orb.png" alt=""></div>
-        <div style="flex:1"><div class="h1" style="font-size:22px">Painel do Dev</div><div class="muted">Crie perfis com plano e validade</div></div>
-        <button class="tbtn" onclick="logout()">Sair</button>
-      </div>
-      <div class="card">
-        <div class="h2" style="margin:0 0 6px">Criar perfil</div>
-        <div class="adgrid">
-          <div><div class="lbl">Nome completo</div><input class="fld" id="ad-name" placeholder="Ex: João Silva"></div>
-          <div><div class="lbl">Usuário (login)</div><input class="fld" id="ad-user" autocapitalize="none" placeholder="joaosilva"></div>
-          <div><div class="lbl">Senha</div><input class="fld" id="ad-pass" placeholder="senha123"></div>
-          <div><div class="lbl">Plano</div><select class="fld" id="ad-plan"><option value="free">Free</option><option value="sig">Signature (50 funções)</option><option value="prm">Premium (90 funções)</option><option value="ult">Ultimate (165 funções)</option></select></div>
-          <div><div class="lbl">Dias de validade</div><input class="fld" id="ad-days" type="number" value="30" min="1"></div>
-          <div><div class="lbl">Foto (opcional)</div><input class="fld" id="ad-photo" type="file" accept="image/*" style="padding:11px 12px;font-size:12px"></div>
-        </div>
-        <div class="loginerr" id="ad-err"></div>
-        <button class="btnp" style="margin-top:12px;width:100%" onclick="createProfile()">Criar perfil</button>
-        <div class="muted" style="margin-top:8px">Ultimate ignora os dias (permanente). Os demais expiram após os dias.</div>
-      </div>
-      <div class="h2" style="margin-top:20px">Perfis criados (<span id="ad-count">0</span>)</div>
-      <div id="ad-list"></div>
-      <div class="card" style="margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6">Por enquanto os perfis ficam salvos neste aparelho/navegador (funciona de verdade pra testar e pra vender localmente). Pra login funcionar em qualquer celular do cliente e não resetar ao reinstalar, o próximo passo é ligar no servidor online — aí esse mesmo painel cria as contas na nuvem.</div>
-    </div>
-  </div>
+<!-- ============ ENTRADA (depois do vídeo) ============ -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-orb orb"><img src="img/logo-orb.png" alt=""></div>
+  <div class="boot-name">Orbit Optimizer</div>
+  <div class="boot-line"><i></i></div>
 </div>
 
 <!-- ============ APP ============ -->
@@ -90,10 +34,10 @@
     <button class="side-search" id="sideSearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar funções e telas<span class="kbd">Ctrl K</span></button>
     <div id="navItems"></div>
     <div class="side-foot">
-      <div class="side-user" id="sideUser" title="Sair">
+      <div class="side-user" id="sideUser" title="Minha key">
         <div class="uav" id="u-av">U</div>
         <div class="su-info"><div class="uname" id="u-name">Usuário</div><div class="uplan" id="u-plan">Free</div></div>
-        <svg class="su-logout" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <svg class="su-logout" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>
       </div>
       <div class="side-ver" id="appVer">2.0</div>
     </div>
@@ -105,7 +49,7 @@
         <div class="ttl"><b id="pageTitle">Início</b><span id="pageSub">Leitura ao vivo do aparelho</span></div>
         <span class="srcpill" id="srcPill">—</span>
         <button class="tbtn icon mob" id="topSearch" aria-label="Buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-        <button class="tbtn dev" onclick="openDev()">DEVMODE</button>
+        <button class="tbtn dev hidden" id="devBtn" onclick="openDev()">DEVMODE</button>
       </div>
 
       <!-- INÍCIO -->
@@ -239,7 +183,18 @@
 
       <!-- PLANOS -->
       <section class="page" id="p-plans">
-        <div class="muted" style="margin-bottom:12px">Seu plano: <b style="color:var(--green)" id="planName">Free</b> · <span id="planDays"></span></div>
+        <div class="card glow keycard">
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg> Resgatar key<span class="sp"></span><span class="muted">Plano atual: <b style="color:var(--green)" id="planName">Free</b> · <span id="planDays"></span></span></div>
+          <div id="keyOwner" class="keyowner hidden"></div>
+          <textarea class="fld mono keyin" id="keyInput" rows="3" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="Cole aqui a key que você recebeu (começa com ORB1.)"></textarea>
+          <div class="loginerr" id="keyMsg"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btnp" id="keyRedeem" style="flex:1;min-width:160px">Ativar key</button>
+            <button class="btng" id="keyPaste">Colar</button>
+            <button class="btng danger hidden" id="keyRemove">Remover key</button>
+          </div>
+        </div>
+        <div class="h2" style="margin-top:18px">Planos</div>
         <div class="pgrid" id="pgrid"></div>
       </section>
 
@@ -274,7 +229,7 @@
 <!-- Ordem importa: utilidades → dados → login → telas → menu → início -->
 <script src="js/core.js"></script>
 <script src="js/native.js"></script>
-<script src="js/auth.js"></script>
+<script src="js/license.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/sheets.js"></script>
 <script src="js/pages.js"></script>

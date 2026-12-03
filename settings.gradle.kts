@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "OrbitOptimizer"
 include(":app")
+include(":keygen")
