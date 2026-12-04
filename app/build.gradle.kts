@@ -11,8 +11,8 @@ android {
         applicationId = "com.orbit.optimizer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.2"
+        versionCode = 4
+        versionName = "3.0"
     }
 
     buildTypes {
@@ -34,4 +34,5 @@ android {
 }
 
 dependencies {
+    implementation(project(":license"))
 }

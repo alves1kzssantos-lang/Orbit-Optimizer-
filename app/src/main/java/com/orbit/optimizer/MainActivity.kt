@@ -1,6 +1,7 @@
 package com.orbit.optimizer
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -56,6 +57,10 @@ class MainActivity : Activity() {
         }
 
         web.webChromeClient = object : WebChromeClient() {
+            // Sem isto o WebView desenha um ícone cinza de "reproduzir" antes do vídeo de abertura.
+            override fun getDefaultVideoPoster(): Bitmap =
+                Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+
             override fun onShowFileChooser(
                 webView: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
@@ -78,9 +83,8 @@ class MainActivity : Activity() {
         }
 
         // Dados e ações reais do aparelho, acessíveis no JS como window.OrbitNative
-        web.addJavascriptInterface(OrbitBridge(this), "OrbitNative")
+        web.addJavascriptInterface(OrbitBridge(this, web), "OrbitNative")
 
-        requestStoragePermission()
         web.loadUrl("file:///android_asset/index.html")
     }
 

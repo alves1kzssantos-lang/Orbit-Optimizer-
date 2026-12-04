@@ -258,46 +258,93 @@ function initGame() {
 /* =========================================================
    PLANOS e SOBRE
    ========================================================= */
+/* =========================================================
+   PLANOS — o que cada plano libera e ativação da key
+   ========================================================= */
+var PLAN_INFO = [
+  ['free', 'Orbit Free', 'Sem key', '5', ['Início ao vivo', 'Boost de RAM', '5 funções'], ''],
+  ['sig', 'Orbit Signature', 'Por dias', '50', ['Tudo do Free', 'Rede: limpeza e diagnóstico', 'Orbit Legacy', '50 funções'], ''],
+  ['prm', 'Orbit Premium', 'Por dias', '90', ['Tudo do Signature', 'Desempenho e Game Boost', 'Modo Jogo', 'Hardware e BIOS', '90 funções'], 'prm'],
+  ['ult', 'Orbit Ultimate', 'Permanente', '165', ['Tudo do Premium', 'As 165 funções', 'Sem prazo de validade'], 'ult']
+];
+
 function renderPlans() {
   $('planName').textContent = PLANLBL[cur.plan];
   $('planDays').textContent = cur.plan === 'free' ? 'sem key' : (cur.permanent ? 'permanente' : cur.days + ' dia(s) restantes');
   var own = $('keyOwner');
-  if (cur.key) {
+  if (cur.plan !== 'free') {
     own.classList.remove('hidden');
-    own.innerHTML = 'Key ativa de <b>' + esc(cur.name) + '</b>' + (cur.user ? ' (@' + esc(cur.user) + ')' : '') +
-      '<br>Plano <b>' + PLANLBL[cur.plan] + '</b> · ' + (cur.permanent ? 'permanente' : 'vence em ' + cur.days + ' dia(s)') +
-      (cur.keyId ? '<br><span class="muted">ID da key: ' + esc(cur.keyId) + '</span>' : '');
+    own.innerHTML = cur.master
+      ? 'Chave mestre ativa · plano <b>Dev</b> · acesso total e DEVMODE'
+      : 'Plano <b>' + PLANLBL[cur.plan] + '</b> ativo · ' + (cur.permanent ? 'permanente' : 'vence em ' + cur.days + ' dia(s)') +
+        '<br><span class="muted">Key ' + esc(maskKey(cur.key)) + ' · ID ' + cur.keyId + '</span>';
   } else own.classList.add('hidden');
-  $('keyRemove').classList.toggle('hidden', !cur.key);
-  var P = [
-    ['free', 'Orbit Free', 'Sem key', '5', '5 funções essenciais pra experimentar.', ''],
-    ['sig', 'Orbit Signature', '30 dias', '50', '50 funções: limpeza, memória e rede.', ''],
-    ['prm', 'Orbit Premium', '30 dias', '90', '90 funções. Signature + Jogos/FPS, Boost, Térmico e Hardware e BIOS.', 'prm'],
-    ['ult', 'Orbit Ultimate', 'Permanente', '165', 'As 165 funções, para sempre. Android e PC.', 'ult']
-  ];
-  if (cur.plan === 'dev') P.push(['dev', 'Orbit Dev', 'Permanente', 'Tudo', 'Acesso total + DEVMODE (só para o dono).', 'dev']);
+  $('keyRemove').classList.toggle('hidden', cur.plan === 'free');
+  $('nameInput').value = Store.get('orbit_name', '');
+  var P = PLAN_INFO.slice();
+  if (cur.plan === 'dev') P.push(['dev', 'Orbit Dev', 'Chave mestre', 'Tudo', ['Acesso total', 'DEVMODE'], 'dev']);
   $('pgrid').innerHTML = P.map(function (p) {
-    return '<div class="pcard ' + p[5] + (p[0] === cur.plan ? ' cur' : '') + '"><div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><div style="font-size:17px;font-weight:800">' + p[1] + (p[0] === cur.plan ? ' <span class="pill" style="background:rgba(57,228,107,.16);color:var(--greenl);vertical-align:middle">SEU PLANO</span>' : '') + '</div><div class="muted">' + p[2] + '</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:800">' + p[3] + '</div><div class="muted" style="font-size:10px">funções</div></div></div><div class="muted" style="margin-top:10px;line-height:1.5">' + p[4] + '</div>' + (p[0] === 'free' || p[0] === 'dev' ? '' : '<div class="muted" style="margin-top:10px;font-size:11px">Peça pelo WhatsApp e receba sua key.</div>') + '</div>';
+    var mine = p[0] === cur.plan, have = planRank(cur.plan) >= planRank(p[0]);
+    return '<div class="pcard ' + p[5] + (mine ? ' cur' : '') + '"><div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><div style="font-size:17px;font-weight:800">' + p[1] +
+      (mine ? ' <span class="pill" style="background:rgba(57,228,107,.16);color:var(--greenl);vertical-align:middle">SEU PLANO</span>' : '') + '</div><div class="muted">' + p[2] + '</div></div>' +
+      '<div style="text-align:right"><div style="font-size:16px;font-weight:800">' + p[3] + '</div><div class="muted" style="font-size:10px">funções</div></div></div>' +
+      '<ul class="pfeat">' + p[4].map(function (f) { return '<li class="' + (have ? 'on' : '') + '">' + esc(f) + '</li>'; }).join('') + '</ul></div>';
   }).join('');
 }
 
-/* ---------- resgatar key ---------- */
-$('keyRedeem').addEventListener('click', function () {
-  var btn = this, msg = $('keyMsg');
-  btn.disabled = true; msg.style.color = 'var(--mut)'; msg.textContent = 'Conferindo assinatura…';
-  License.redeem($('keyInput').value, function (ok, text) {
-    btn.disabled = false;
-    msg.style.color = ok ? 'var(--greenl)' : 'var(--red)'; msg.textContent = text;
-    if (ok) { $('keyInput').value = ''; applyUser(); toast(text); }
-  });
-});
+/* ---------- ativar key ---------- */
+function redeemKey() {
+  var btn = $('keyRedeem'), msg = $('keyMsg'), before = cur.plan;
+  btn.disabled = true; msg.style.color = 'var(--mut)'; msg.textContent = 'Conferindo…';
+  // deixa a tela mostrar "Conferindo…" antes do cálculo (a chave mestre leva um instante)
+  setTimeout(function () {
+    License.activate($('keyInput').value, function (ok, text) {
+      btn.disabled = false;
+      msg.style.color = ok ? 'var(--greenl)' : 'var(--red)'; msg.textContent = text;
+      if (!ok) { var k = $('keyInput'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); return; }
+      $('keyInput').value = '';
+      applyUser();
+      showUnlock(before);
+    });
+  }, 60);
+}
+$('keyRedeem').addEventListener('click', redeemKey);
+$('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') redeemKey(); });
 $('keyPaste').addEventListener('click', function () {
   if (navigator.clipboard && navigator.clipboard.readText) {
-    navigator.clipboard.readText().then(function (t) { $('keyInput').value = t; }).catch(function () { $('keyInput').focus(); toast('Segure no campo e toque em Colar'); });
+    navigator.clipboard.readText().then(function (t) { $('keyInput').value = t.trim(); }).catch(function () { $('keyInput').focus(); toast('Segure no campo e toque em Colar'); });
   } else { $('keyInput').focus(); toast('Segure no campo e toque em Colar'); }
 });
 $('keyRemove').addEventListener('click', function () {
   License.remove(); applyUser(); $('keyMsg').textContent = ''; toast('Key removida. Plano Free.');
+});
+$('nameSave').addEventListener('click', function () {
+  License.setName($('nameInput').value); applyUser(); toast('Nome salvo');
+});
+
+/* ---------- tela de "plano liberado" ---------- */
+function showUnlock(beforePlan) {
+  var plan = cur.plan, unlocked = [];
+  Object.keys(FEATURES).forEach(function (k) {
+    var f = FEATURES[k];
+    if (planRank(plan) >= planRank(f.plan) && planRank(beforePlan) < planRank(f.plan)) unlocked.push(f.name);
+  });
+  var n = ALL.filter(fnUnlocked).length;
+  $('ulPlan').textContent = PLANLBL[plan] + ' ativado';
+  $('ulSub').textContent = n + ' funções liberadas' + (cur.permanent ? ' · permanente' : ' · ' + cur.days + ' dia(s)');
+  $('ulList').innerHTML = (unlocked.length ? unlocked : ['Seu plano já está ativo']).map(function (t, i) {
+    return '<div style="animation-delay:' + (0.55 + i * 0.12) + 's"><span>✓</span>' + esc(t) + '</div>';
+  }).join('');
+  var sp = '';
+  for (var i = 0; i < 18; i++) {
+    sp += '<i style="--a:' + (i * 20) + 'deg;--d:' + (90 + (i % 3) * 40) + 'px;animation-delay:' + (0.15 + (i % 6) * 0.04) + 's"></i>';
+  }
+  $('ulSparks').innerHTML = sp;
+  var u = $('unlock'); u.classList.remove('show'); void u.offsetWidth; u.classList.add('show');
+}
+$('ulGo').addEventListener('click', function () {
+  $('unlock').classList.remove('show');
+  setPage(cur.plan === 'free' ? 'home' : 'funcs');
 });
 
 function renderAbout() {

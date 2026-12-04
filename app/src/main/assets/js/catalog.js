@@ -71,7 +71,7 @@ var CATS = [
     ['Logs e temporários', '.log e .tmp', ''],
     ['Cache dos apps', 'Atalho do sistema', 's:storage'],
     ['Por tipo', 'Fotos, vídeos, apps', 's:storage'],
-    ['WhatsApp lixo', 'Mídia repetida', '']]],
+    ['Mídias repetidas', 'Fotos e vídeos iguais', '']]],
   ['net', 'Rede', [
     ['Teste de velocidade', 'Download real', 't:speed'],
     ['Ping e jitter', 'Estabilidade', 't:ping'],

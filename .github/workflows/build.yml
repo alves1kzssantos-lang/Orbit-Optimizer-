@@ -17,11 +17,14 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APKs (Orbit Optimizer + Orbit Keys)
-        env:
-          # chave privada das keys (Settings › Secrets and variables › Actions)
-          ORBIT_SIGNING_KEY: ${{ secrets.ORBIT_SIGNING_KEY }}
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Testes das keys + build dos APKs (Orbit Optimizer + Orbit Keys)
+        run: ./gradlew --no-daemon :license:test assembleDebug
+      - name: Relatório dos testes (se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes
+          path: license/build/reports/tests/
       - name: Upload APK (artifact)
         uses: actions/upload-artifact@v4
         with:

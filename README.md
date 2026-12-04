@@ -18,9 +18,10 @@ Versão 2.0:
   **Limpeza de rede** (ping antes/depois) e **Temperaturas** (bateria, CPU, GPU, carcaça, modem)
 - **Orbit Legacy**: varredura de 19 verificações do que atrapalha o jogo e do que esquenta
 - **Hardware e BIOS (Pro)**: passo a passo, guia em PDF e reinício direto na BIOS (PC)
-- **Sem login**: o app abre direto no plano Free. O plano vem de uma **key assinada**
-  (ECDSA P-256) gerada no app **Orbit Keys** (pasta `keygen/`), com nome, usuário,
-  contato, plano e validade. Key alterada ou inventada não ativa nada.
+- **Sem login**: o app abre direto no plano Free. O plano vem de uma **key curta**
+  gerada no app **Orbit Keys** (pasta `keygen/`). Ao ativar, as áreas do plano se liberam na hora.
+- **Aba Rede**: ping/jitter/perda antes e depois, encerra apps em segundo plano, limpa o cache
+  de rede, revalida a conexão quando há falhas, testa DNS (Cloudflare, Google, Quad9) e mostra o Wi-Fi.
 - Entrada animada (logo → menu em sequência), pílula deslizante no menu, luz que
   segue o dedo nos cartões, números com pulso — tudo só com opacity/transform
 - Modo Jogo / Saturação, DevMode (libera tudo na sessão + diagnóstico), vídeo de abertura
@@ -103,12 +104,27 @@ da função por `i:`, `a:`, `t:` ou `s:` e implemente a leitura/ação correspon
 Para regerar o PDF depois de mudar o texto do guia: `python3 tools/gerar_guia_pdf.py`.
 
 
-## Keys (Orbit Keys)
+## Keys (3.0)
 
-- O app **Orbit Keys** (`keygen/`) assina as keys com a chave **privada**, que vem do
-  segredo `ORBIT_SIGNING_KEY` do GitHub (Settings › Secrets and variables › Actions).
-  Sem esse segredo, o Orbit Keys abre mas não consegue gerar keys.
-- O Orbit Optimizer só tem a chave **pública** (`OrbitLicense.kt` e `js/license.js`):
-  confere, mas não cria keys.
-- O APK do Orbit Keys só é publicado pelo build quando o repositório é **privado**.
+- Formato curto: `XXXX-XXXX-XXXX-XXXX` (16 caracteres). Dentro: plano, validade e um ID,
+  mais uma autenticação (HMAC-SHA256). Key digitada errada, alterada ou inventada não ativa.
+- **Chave mestre** (plano Dev): conferida só por hash (PBKDF2), nunca escrita no código.
+- Código das keys: módulo `license/` (Kotlin puro), usado pelos dois apps e testado no
+  build (`./gradlew :license:test`).
+- O segredo das keys fica em `license/.../Secret.kt`. **O repositório precisa ser privado.**
+  Trocar o segredo invalida todas as keys já vendidas.
+- O plano ativado fica salvo no Android (`LicenseStore.kt`), fora do alcance da página.
+- O APK do **Orbit Keys** só é publicado pelo build quando o repositório é privado.
 - Limite: sem servidor, a mesma key funciona em mais de um aparelho até vencer.
+
+## O que cada plano libera
+
+| Plano | Libera |
+|---|---|
+| Free | Início, Boost, 5 funções |
+| Signature | + Rede, Orbit Legacy, 50 funções |
+| Premium | + Desempenho/Game Boost, Modo Jogo, Hardware e BIOS, 90 funções |
+| Ultimate | tudo, 165 funções, permanente |
+| Dev | tudo + DEVMODE (chave mestre) |
+
+Para mudar: `FEATURES` em `assets/js/license.js`.

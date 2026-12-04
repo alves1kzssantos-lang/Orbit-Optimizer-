@@ -39,6 +39,19 @@ códigos/chave de acesso.
 - Pendente: segredo ORBIT_SIGNING_KEY no GitHub (o dono precisa criar) e
   repositório privado para baixar o Orbit Keys.
 
+## Rodada 4 (3.0 — keys curtas, chave mestre, aba Rede, planos liberam áreas)
+- Keys ECDSA longas (ORB1) removidas. Novo formato XXXX-XXXX-XXXX-XXXX no módulo
+  license/ (Kotlin JVM): base32 Crockford, 40 bits de conteúdo mascarado + 40 bits de
+  HMAC-SHA256. Chave mestre "alves1kzs" só como PBKDF2 (30 mil iterações).
+- Vetores de teste gerados por implementação Python de referência; JUnit em CI.
+- Optimizer: LicenseStore (SharedPreferences) guarda o plano; JS só exibe.
+  FEATURES por plano com cartão de bloqueio e cadeado no menu; tela de "plano ativado".
+- Aba Rede nova (net.js) + ponte: wifi(), revalidateNetwork(), clearWebCache(), copyText().
+- Vídeo de abertura: getDefaultVideoPoster transparente + só aparece ao tocar.
+- Sem WhatsApp no app e no gerador; gerador abre com a senha (chave mestre).
+- Pendente: repositório privado (o segredo das keys só pode subir depois disso);
+  assinatura fixa dos APKs (keystore) também depende do repositório privado.
+
 ## Verificado
 - `node --check` em todos os JS: ok.
 - Navegador (Chromium/Playwright), sem ponte: login, todas as telas e todas as

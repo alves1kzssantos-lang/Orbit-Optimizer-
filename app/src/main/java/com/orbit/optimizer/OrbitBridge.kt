@@ -49,7 +49,9 @@ import java.util.UUID
  * - Só lê o que um app comum pode ler sem root. Se o aparelho bloquear um dado,
  *   o campo vem como null e a interface mostra "—".
  */
-class OrbitBridge(private val activity: Activity) {
+class OrbitBridge(private val activity: Activity, private val web: android.webkit.WebView) {
+
+    private val license = LicenseStore(activity.applicationContext)
 
     private val ctx: Context get() = activity.applicationContext
     private val pm: PackageManager get() = ctx.packageManager
@@ -587,10 +589,65 @@ class OrbitBridge(private val activity: Activity) {
         put("saved", "Download/$name")
     }
 
-    // ---------- keys ----------
+    // ---------- plano / keys ----------
 
-    /** Confere uma key do Orbit. Devolve o conteúdo (nome, plano, validade…) ou {"error":"invalid"}. */
+    /** Plano ativo: {plan, permanent, daysLeft, id, key, master, warning?} */
     @JavascriptInterface
-    fun verifyKey(key: String): String =
-        OrbitLicense.verify(key)?.toString() ?: JSONObject().put("error", "invalid").toString()
+    fun license(): String = try { license.current().toString() } catch (_: Exception) { "{\"plan\":\"free\"}" }
+
+    /** Ativa uma key (XXXX-XXXX-XXXX-XXXX) ou a chave mestre. {ok, reason?} + plano. */
+    @JavascriptInterface
+    fun activateKey(input: String): String =
+        try { license.activate(input).toString() }
+        catch (_: Exception) { JSONObject().put("ok", false).put("reason", "fail").toString() }
+
+    @JavascriptInterface
+    fun removeKey() { license.remove() }
+
+    // ---------- rede (aba Rede) ----------
+
+    /** Wi-Fi atual: sinal, velocidade do link e faixa (2,4 / 5 / 6 GHz). */
+    @Suppress("DEPRECATION")
+    @JavascriptInterface
+    fun wifi(): String = json {
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+        val onWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        put("connected", onWifi)
+        if (onWifi) {
+            val wm = ctx.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            val info = wm.connectionInfo
+            if (info != null && info.rssi > -127) {
+                put("rssi", info.rssi)
+                put("level", android.net.wifi.WifiManager.calculateSignalLevel(info.rssi, 5))
+            }
+            if (info != null && info.linkSpeed > 0) put("linkMbps", info.linkSpeed)
+            if (info != null && info.frequency > 0) put("freqMhz", info.frequency)
+            if (info != null && Build.VERSION.SDK_INT >= 29) {
+                if (info.txLinkSpeedMbps > 0) put("txMbps", info.txLinkSpeedMbps)
+                if (info.rxLinkSpeedMbps > 0) put("rxMbps", info.rxLinkSpeedMbps)
+            }
+        }
+    }
+
+    /**
+     * Pede ao Android para testar a conexão de novo. Usado só quando a medição
+     * encontrou falhas: o sistema revalida a rede e troca de rede se ela não funcionar.
+     */
+    @JavascriptInterface
+    fun revalidateNetwork(): Boolean = try {
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val n = cm.activeNetwork
+        if (n != null) { cm.reportNetworkConnectivity(n, false); true } else false
+    } catch (_: Exception) { false }
+
+    /** Limpa o cache de rede do navegador interno (conexões e respostas guardadas). */
+    @JavascriptInterface
+    fun clearWebCache() = ui { web.clearCache(true) }
+
+    @JavascriptInterface
+    fun copyText(text: String) = ui {
+        val cb = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cb.setPrimaryClip(android.content.ClipData.newPlainText("Orbit", text.take(10_000)))
+    }
 }

@@ -10,7 +10,7 @@
 
 <!-- ============ CARREGAMENTO ============ -->
 <div class="scr on center" id="load">
-  <video id="loadvid" autoplay muted playsinline preload="auto"><source src="media/intro.mp4" type="video/mp4"></video>
+  <video id="loadvid" autoplay muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source src="media/intro.mp4" type="video/mp4"></video>
   <div id="skip">Entrar ›</div>
 </div>
 
@@ -80,7 +80,7 @@
       </section>
 
       <!-- DESEMPENHO -->
-      <section class="page" id="p-perf">
+      <section class="page" id="p-perf" data-feature="perf">
         <div class="grid g-hero">
           <div class="card glow">
             <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15 12h.01M18 12h.01"/></svg> Game Boost<span class="sp"></span></div>
@@ -98,22 +98,65 @@
             <div id="tempBox" style="margin-top:6px"></div>
           </div>
         </div>
-        <div class="grid g-hero" style="margin-top:12px">
-          <div class="card">
-            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg> Limpeza de rede</div>
-            <div class="muted" style="margin-top:6px;line-height:1.5">Mede o ping, encerra o que está usando a rede em segundo plano e mede de novo.</div>
-            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btnp" id="ncBtn" style="flex:1;min-width:160px;height:44px;font-size:14px">Limpar rede</button><button class="btng" id="ncReconnect">Reconectar rede</button></div>
-            <div class="term mono" id="ncOut" style="height:auto;min-height:90px">&gt; pronto</div>
+        <div class="card" style="margin-top:12px">
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg> Histórico de alterações<span class="sp"></span><button class="btng sm" id="histClear">Limpar</button></div>
+          <div id="histList" style="margin-top:6px;max-height:420px;overflow-y:auto"></div>
+        </div>
+      </section>
+
+      <!-- REDE -->
+      <section class="page" id="p-net" data-feature="net">
+        <div class="grid g-hero">
+          <div class="card glow">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg> Qualidade da conexão<span class="sp"></span><span class="netpill" id="netType">—</span></div>
+            <div class="netgauge">
+              <svg viewBox="0 0 220 128" class="gauge" aria-hidden="true">
+                <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="#18241c" stroke-width="14" stroke-linecap="round"/>
+                <path id="gArc" d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+              </svg>
+              <div class="gval"><b id="gPing">—</b><span>ms de ping</span></div>
+            </div>
+            <div class="netverdict" id="netVerdict">Toque em <b>Limpar e otimizar</b> para medir</div>
+            <div class="netstats">
+              <div><b id="nsJit">—</b><span>Variação</span></div>
+              <div><b id="nsLoss">—</b><span>Perda</span></div>
+              <div><b id="nsFirst">—</b><span>1ª conexão</span></div>
+            </div>
+            <button class="optbtn" id="netRun"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg> Limpar e otimizar rede</button>
           </div>
           <div class="card">
-            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg> Histórico<span class="sp"></span><button class="btng sm" id="histClear">Limpar</button></div>
-            <div id="histList" style="margin-top:6px;max-height:380px;overflow-y:auto"></div>
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> Etapas<span class="sp"></span><span class="muted" id="netWhen"></span></div>
+            <div id="netSteps" class="steps"></div>
           </div>
+        </div>
+        <div class="card netresult hidden" id="netResult"></div>
+        <div class="grid g-3" style="margin-top:12px">
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg> Wi-Fi</div>
+            <div id="wifiBox" style="margin-top:6px"></div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> DNS mais rápido</div>
+            <div id="dnsBox" style="margin-top:6px"></div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Ações rápidas</div>
+            <div class="qacts">
+              <button class="qa" id="qaReconnect"><b>Reconectar rede</b><span>Desliga e liga a conexão</span></button>
+              <button class="qa" id="qaSpeed"><b>Teste de velocidade</b><span>Download real por 10 s</span></button>
+              <button class="qa" id="qaData"><b>Uso de dados por app</b><span>Quem gasta sua internet</span></button>
+              <button class="qa" id="qaNetSettings"><b>Configurações de rede</b><span>Wi-Fi, DNS privado, modo avião</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg> Histórico de testes<span class="sp"></span><button class="btng sm" id="netHistClear">Limpar</button></div>
+          <div id="netHist" style="margin-top:6px"></div>
         </div>
       </section>
 
       <!-- ORBIT LEGACY -->
-      <section class="page" id="p-legacy">
+      <section class="page" id="p-legacy" data-feature="legacy">
         <div class="card glow">
           <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
             <div class="orb orb-md"><img src="img/logo-orb.png" alt=""></div>
@@ -128,11 +171,7 @@
       </section>
 
       <!-- HARDWARE E BIOS -->
-      <section class="page" id="p-hw">
-        <div class="card hidden" id="hwLock" style="text-align:center;padding:30px 16px">
-          <div style="font-size:16px;font-weight:800">Recurso Pro</div>
-          <div class="muted" style="margin-top:6px">O passo a passo de Hardware e BIOS faz parte dos planos Premium e Ultimate.</div>
-        </div>
+      <section class="page" id="p-hw" data-feature="hw">
         <div id="hwBody">
           <div class="card glow">
             <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -157,7 +196,7 @@
       </section>
 
       <!-- MODO JOGO -->
-      <section class="page" id="p-game">
+      <section class="page" id="p-game" data-feature="game">
         <div class="muted" style="margin-bottom:12px">Cores mais vivas só enquanto você joga. Ao sair, volta ao normal.</div>
         <div class="cmp" id="cmp"><canvas class="before" id="cbefore"></canvas><canvas class="after" id="cafter"></canvas><div class="tag" style="left:10px">ANTES</div><div class="tag" id="aftertag" style="right:10px;color:var(--green)">DEPOIS +100%</div><div class="divd" id="divd"></div><div class="knob" id="knob">⇄</div></div>
         <div class="muted" style="margin-top:6px">Prévia ilustrativa. O resultado real depende do seu monitor.</div>
@@ -184,14 +223,20 @@
       <!-- PLANOS -->
       <section class="page" id="p-plans">
         <div class="card glow keycard">
-          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg> Resgatar key<span class="sp"></span><span class="muted">Plano atual: <b style="color:var(--green)" id="planName">Free</b> · <span id="planDays"></span></span></div>
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg> Ativar key<span class="sp"></span><span class="muted">Plano atual: <b style="color:var(--green)" id="planName">Free</b> · <span id="planDays"></span></span></div>
           <div id="keyOwner" class="keyowner hidden"></div>
-          <textarea class="fld mono keyin" id="keyInput" rows="3" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="Cole aqui a key que você recebeu (começa com ORB1.)"></textarea>
+          <div class="keyrow">
+            <input class="fld mono keyin" id="keyInput" maxlength="40" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
+            <button class="btnp" id="keyRedeem">Ativar</button>
+          </div>
           <div class="loginerr" id="keyMsg"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btnp" id="keyRedeem" style="flex:1;min-width:160px">Ativar key</button>
-            <button class="btng" id="keyPaste">Colar</button>
-            <button class="btng danger hidden" id="keyRemove">Remover key</button>
+          <div class="keyfoot">
+            <button class="btng sm" id="keyPaste">Colar</button>
+            <button class="btng sm danger hidden" id="keyRemove">Remover key</button>
+          </div>
+          <div class="namerow">
+            <div class="lbl">Seu nome no app</div>
+            <div class="keyrow"><input class="fld" id="nameInput" maxlength="24" placeholder="Como quer ser chamado?"><button class="btng" id="nameSave">Salvar</button></div>
           </div>
         </div>
         <div class="h2" style="margin-top:18px">Planos</div>
@@ -223,6 +268,16 @@
 </div></div>
 
 <div id="fs"><canvas id="fsCanvas"></canvas><button class="fsx" id="fsClose">Fechar</button><div class="fsh" id="fsHint"></div></div>
+<div id="unlock" class="unlock" aria-live="polite">
+  <div class="ulsparks" id="ulSparks"></div>
+  <div class="ulbox">
+    <div class="ulring"><div class="orb orb-xl"><img src="img/logo-orb.png" alt=""></div><div class="ulcheck">✓</div></div>
+    <div class="ulplan" id="ulPlan">Plano ativado</div>
+    <div class="ulsub" id="ulSub"></div>
+    <div class="ullist" id="ulList"></div>
+    <button class="btnp" id="ulGo">Começar</button>
+  </div>
+</div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
 
@@ -234,6 +289,7 @@
 <script src="js/sheets.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/performance.js"></script>
+<script src="js/net.js"></script>
 <script src="js/hwguide.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/main.js"></script>

@@ -3,10 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Chave PRIVADA de assinatura das keys. Vem do segredo ORBIT_SIGNING_KEY do GitHub
-// (Settings › Secrets and variables › Actions). Nunca coloque essa chave no código.
-val signingKey: String = (System.getenv("ORBIT_SIGNING_KEY") ?: "").trim()
-
 android {
     namespace = "com.orbit.keys"
     compileSdk = 35
@@ -15,13 +11,8 @@ android {
         applicationId = "com.orbit.keys"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
-        buildConfigField("String", "SIGNING_KEY", "\"$signingKey\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
+        versionCode = 2
+        versionName = "3.0"
     }
 
     compileOptions {
@@ -34,4 +25,5 @@ android {
 }
 
 dependencies {
+    implementation(project(":license"))
 }

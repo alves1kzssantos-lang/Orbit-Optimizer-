@@ -12,11 +12,13 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.orbit.license.OrbitKeys
 import org.json.JSONObject
+import java.security.SecureRandom
 
 /**
  * Orbit Keys — gera as keys do Orbit Optimizer.
- * A interface fica em assets/ (index.html, js/keys.js); a assinatura é feita aqui (KeySigner).
+ * A interface fica em assets/ (index.html, js/keys.js); as keys são criadas pelo módulo :license.
  */
 class MainActivity : Activity() {
 
@@ -49,20 +51,31 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface
-        fun canSign(): Boolean = KeySigner.canSign()
+        private val rnd = SecureRandom()
 
-        /** Recebe o conteúdo em JSON e devolve a key ("" se falhar). */
+        /** Senha de acesso do gerador = chave mestre (conferida por hash, nunca em texto). */
         @JavascriptInterface
-        fun sign(payloadJson: String): String = KeySigner.sign(payloadJson) ?: ""
+        fun unlock(password: String): Boolean = try { OrbitKeys.isMaster(password) } catch (_: Exception) { false }
 
-        /** Devolve o conteúdo da key em JSON, ou {"error":"invalid"}. */
+        /** Cria uma key. expiryDay = 0 para permanente. Devolve {key, id} ou {"error":…}. */
         @JavascriptInterface
-        fun verify(key: String): String =
-            KeySigner.verify(key)?.toString() ?: JSONObject().put("error", "invalid").toString()
+        fun create(plan: String, expiryDay: Int): String = try {
+            val id = rnd.nextInt(1 shl 20)
+            val key = OrbitKeys.create(plan, expiryDay, id)
+            JSONObject().put("key", key).put("id", id).toString()
+        } catch (e: Exception) {
+            JSONObject().put("error", e.message ?: "erro").toString()
+        }
+
+        /** Confere uma key: {plan, expiryDay, id, key} ou {"error":"invalid"}. */
+        @JavascriptInterface
+        fun verify(key: String): String {
+            val k = OrbitKeys.parse(key) ?: return JSONObject().put("error", "invalid").toString()
+            return JSONObject().put("plan", k.plan).put("expiryDay", k.expiryDay).put("id", k.id).put("key", k.formatted).toString()
+        }
 
         @JavascriptInterface
-        fun sha256(text: String): String = KeySigner.sha256(text)
+        fun today(): Int = OrbitKeys.today()
 
         @JavascriptInterface
         fun copy(text: String) {

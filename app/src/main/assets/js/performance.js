@@ -68,6 +68,7 @@ var GB_STEPS = [
 var gbRunning = false;
 function runGameBoost() {
   if (gbRunning) return;
+  if (!canUse('perf')) return askUpgrade('perf');
   if (!Native.isNative) return toast('O Game Boost funciona no app Android.');
   gbRunning = true;
   var session = { id: 'gb' + Date.now(), at: Date.now(), label: 'Game Boost', items: [] };
@@ -141,63 +142,6 @@ $('gbBtn').addEventListener('click', runGameBoost);
 $('gbPermWrite').addEventListener('click', function () { Native.act('requestWriteSettings'); });
 $('gbPermDnd').addEventListener('click', function () { Native.act('requestDndAccess'); });
 $('histClear').addEventListener('click', function () { History.save([]); renderHistory(); });
-
-/* =========================================================
-   LIMPEZA DE REDE — mede, limpa o que dá, mede de novo
-   ========================================================= */
-function pingSamples(n, cb) {
-  var out = [];
-  (function next() {
-    if (out.length >= n) return cb(out);
-    timeFetch('https://www.google.com/generate_204', { mode: 'no-cors' })
-      .then(function (ms) { out.push(ms); setTimeout(next, 200); })
-      .catch(function () { cb(out); });
-  })();
-}
-function pingStats(a) {
-  if (!a.length) return null;
-  var avg = a.reduce(function (x, y) { return x + y; }, 0) / a.length, j = 0;
-  for (var i = 1; i < a.length; i++) j += Math.abs(a[i] - a[i - 1]);
-  return { avg: avg, jit: a.length > 1 ? j / (a.length - 1) : 0 };
-}
-
-var ncRunning = false;
-function runNetClean() {
-  if (ncRunning) return; ncRunning = true;
-  var out = $('ncOut'), lines = [];
-  function log(t) { lines.push(t); out.innerHTML = lines.map(function (l) { return '<div>' + l + '</div>'; }).join(''); }
-  $('ncBtn').disabled = true;
-  log('Medindo ping atual…');
-  pingSamples(6, function (a) {
-    var before = pingStats(a);
-    if (!before) { log('<span style="color:var(--red)">Sem internet agora.</span>'); $('ncBtn').disabled = false; ncRunning = false; return; }
-    log('Antes: ' + fmtNum(before.avg) + ' ms · jitter ' + fmtNum(before.jit) + ' ms');
-    log('Encerrando apps em segundo plano que podem usar a rede…');
-    var after = function () {
-      var c = Native.act('clearOwnCache');
-      if (c) log('Cache do Orbit limpo: ' + fmtBytes(c.freed));
-      var n = Native.get('network');
-      if (n) {
-        if (n.type === 'wifi' && n.signalDbm != null && n.signalDbm < -70) log('<span style="color:var(--warn)">Wi-Fi fraco (' + n.signalDbm + ' dBm): chegue mais perto do roteador.</span>');
-        if (n.privateDns === false) log('<span style="color:var(--warn)">DNS privado desligado: veja o Teste de DNS em Funções › Rede.</span>');
-      }
-      log('Medindo de novo…');
-      setTimeout(function () {
-        pingSamples(6, function (b) {
-          var aft = pingStats(b);
-          if (aft) log('<b style="color:var(--greenl)">Depois: ' + fmtNum(aft.avg) + ' ms · jitter ' + fmtNum(aft.jit) + ' ms</b>');
-          log('<span class="muted">Se continuar alto, toque em "Reconectar rede" para religar a conexão.</span>');
-          $('ncBtn').disabled = false; ncRunning = false;
-        });
-      }, 1200);
-    };
-    if (Native.isNative) doBoost(function () { after(); }); else after();
-  });
-}
-$('ncBtn').addEventListener('click', runNetClean);
-$('ncReconnect').addEventListener('click', function () {
-  if (Native.isNative) Native.act('openInternetPanel'); else toast('Disponível no app Android');
-});
 
 /* =========================================================
    TEMPERATURAS — bateria, sistema e zonas agrupadas
@@ -289,6 +233,7 @@ function legacyChecks() {
 var lgRunning = false;
 function runLegacy() {
   if (lgRunning) return;
+  if (!canUse('legacy')) return askUpgrade('legacy');
   if (!Native.isNative) return toast('A varredura funciona no app Android.');
   lgRunning = true;
   var checks = legacyChecks(), R = checks[0][2], i = 0;
@@ -324,7 +269,7 @@ $('lgResult').addEventListener('click', function (e) {
   var b = e.target.closest('[data-fix]'); if (!b) return;
   var f = b.dataset.fix;
   if (f === 'boost') ACTIONS.boost();
-  else if (f === 'netclean') { setPage('perf'); runNetClean(); }
+  else if (f === 'netclean') { setPage('net'); runNetClean(); }
   else if (f === 'reconnect') Native.act('openInternetPanel');
   else if (f === 'gameboost') { setPage('perf'); runGameBoost(); }
   else if (f.indexOf('s:') === 0) Native.openSettings(f.slice(2));
@@ -334,11 +279,8 @@ $('lgResult').addEventListener('click', function (e) {
 /* =========================================================
    HARDWARE E BIOS (Pro = Premium ou Ultimate)
    ========================================================= */
-function hwUnlocked() { return devUnlocked || planRank(cur.plan) >= planRank('prm'); }
-function renderHw() {
-  $('hwLock').classList.toggle('hidden', hwUnlocked());
-  $('hwBody').classList.toggle('hidden', !hwUnlocked());
-}
+/** Hardware e BIOS segue o bloqueio padrão por plano (FEATURES.hw). */
+function renderHw() { applyGate($('p-hw')); }
 $('hwPdf').addEventListener('click', function () {
   if (Native.isNative) {
     var r = Native.act('savePdf', 'guia-hardware-bios.pdf');

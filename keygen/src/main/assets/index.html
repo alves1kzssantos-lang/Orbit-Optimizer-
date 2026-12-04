@@ -8,15 +8,17 @@
 </head>
 <body>
 
-<!-- ============ PIN ============ -->
+<!-- ============ ACESSO ============ -->
 <section class="scr on" id="lock">
   <div class="lockbox">
     <img class="logo float" src="img/keys-orb.png" alt="">
-    <div class="h1" id="lockTitle">Orbit Keys</div>
-    <div class="muted" id="lockSub">Digite seu PIN</div>
-    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="h1">Orbit Keys</div>
+    <div class="muted">Digite a senha de acesso</div>
+    <div class="pwrow">
+      <input class="fld pw" id="pw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Senha">
+      <button class="btnp pwbtn" id="pwGo">Entrar</button>
+    </div>
     <div class="err" id="lockErr"></div>
-    <div class="pad" id="pad"></div>
   </div>
 </section>
 
@@ -32,12 +34,8 @@
     <!-- GERAR -->
     <div class="tab on" id="t-new">
       <div class="card">
-        <div class="lbl">Nome do cliente *</div>
+        <div class="lbl">Nome do cliente (fica no seu histórico)</div>
         <input class="fld" id="fName" maxlength="40" placeholder="Ex.: João Silva">
-        <div class="row2">
-          <div><div class="lbl">Usuário</div><input class="fld" id="fUser" maxlength="24" autocapitalize="none" placeholder="joaosilva"></div>
-          <div><div class="lbl">WhatsApp / contato</div><input class="fld" id="fContact" maxlength="30" inputmode="tel" placeholder="11 99999-0000"></div>
-        </div>
         <div class="lbl">Plano</div>
         <div class="seg" id="fPlan"></div>
         <div class="lbl">Validade</div>
@@ -53,7 +51,7 @@
         <div class="rhead"><span class="ok">✓</span><div><b id="rName">—</b><div class="muted" id="rMeta">—</div></div></div>
         <div class="keybox mono" id="rKey"></div>
         <div class="acts">
-          <button class="btnp" id="rShare">Enviar para o cliente</button>
+          <button class="btnp" id="rShare">Compartilhar</button>
           <button class="btng" id="rCopy">Copiar key</button>
           <button class="btng" id="rCopyMsg">Copiar mensagem</button>
         </div>
@@ -63,7 +61,7 @@
     <!-- HISTÓRICO -->
     <div class="tab" id="t-hist">
       <div class="histtop">
-        <input class="fld" id="hSearch" placeholder="Buscar por nome, usuário ou contato…">
+        <input class="fld" id="hSearch" placeholder="Buscar por nome, key ou ID…">
         <button class="btng" id="hExport">Exportar</button>
       </div>
       <div class="stats" id="hStats"></div>
@@ -74,14 +72,13 @@
     <div class="tab" id="t-check">
       <div class="card">
         <div class="lbl">Cole uma key para conferir</div>
-        <textarea class="fld mono" id="cKey" rows="4" spellcheck="false" autocapitalize="none" placeholder="ORB1.…"></textarea>
+        <input class="fld mono keyfld" id="cKey" maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
         <button class="btnp" id="cBtn">Conferir</button>
         <div id="cOut"></div>
       </div>
       <div class="card">
         <div class="lbl">Segurança</div>
-        <div class="muted" style="line-height:1.6">As keys são assinadas com uma chave que existe só neste app. O Orbit Optimizer confere a assinatura: uma key alterada ou inventada não ativa nada.<br>Prints de tela ficam bloqueados neste app.</div>
-        <button class="btng" id="pinChange" style="margin-top:12px">Trocar PIN</button>
+        <div class="muted" style="line-height:1.6">Cada key tem 16 caracteres com uma autenticação embutida: uma key digitada errada, alterada ou inventada não ativa nada no Orbit Optimizer.<br>Prints de tela ficam bloqueados neste app.</div>
       </div>
     </div>
   </main>

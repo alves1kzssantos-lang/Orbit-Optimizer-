@@ -6,7 +6,8 @@
 var PAGES = [
   // id, nome, subtítulo, ícone, seção
   ['home', 'Início', 'Leitura ao vivo do aparelho', 'home', 'Principal'],
-  ['perf', 'Desempenho', 'Game Boost, rede e temperaturas', 'perf', 'Principal'],
+  ['perf', 'Desempenho', 'Game Boost, temperaturas e histórico', 'perf', 'Principal'],
+  ['net', 'Rede', 'Limpeza e diagnóstico da conexão', 'net', 'Principal'],
   ['legacy', 'Orbit Legacy', 'Varredura do que atrapalha e esquenta', 'scan', 'Principal'],
   ['funcs', 'Funções', '165 funções em 15 categorias', 'funcs', 'Principal'],
   ['game', 'Modo Jogo', 'Saturação de cores', 'game', 'Principal'],
@@ -21,9 +22,13 @@ function buildNav() {
   var html = '', sec = '';
   PAGES.forEach(function (p, i) {
     if (p[4] !== sec) { sec = p[4]; html += '<div class="side-sec">' + sec + '</div>'; }
-    html += '<button class="nav-item' + (p[0] === curPage ? ' on' : '') + '" data-tab="' + p[0] + '" data-tip="' + p[1] + '" aria-label="' + p[1] + '">' +
+    var locked = FEATURES[p[0]] && !canUse(p[0]);
+    html += '<button class="nav-item' + (p[0] === curPage ? ' on' : '') + (locked ? ' locked' : '') + '" data-tab="' + p[0] + '" data-tip="' + p[1] + (locked ? ' · ' + PLANLBL[FEATURES[p[0]].plan] : '') + '" aria-label="' + p[1] + '">' +
       svgIcon(p[3], 20) + '<span class="nl">' + p[1] + '</span>' +
-      (p[0] === 'funcs' ? '<span class="ncount" id="navFnCount"></span>' : '<span class="nk kbd">Alt ' + (i + 1) + '</span>') + '</button>';
+      (locked ? '<span class="nlock" title="Plano ' + PLANLBL[FEATURES[p[0]].plan] + '">' + svgIcon('lock', 13) + '</span>'
+        : p[0] === 'funcs' ? '<span class="ncount" id="navFnCount"></span>'
+        : i < 9 ? '<span class="nk kbd">Alt ' + (i + 1) + '</span>' : '') +
+      (FEATURES[p[0]] ? '<span class="nlockdot"></span>' : '') + '</button>';
   });
   $('navItems').innerHTML = '<div id="navPill"></div>' + html;
   // ordem da animação de entrada do menu
@@ -40,6 +45,39 @@ function movePill() {
   pill.style.transform = 'translate3d(0,' + on.offsetTop + 'px,0)';
 }
 addEventListener('resize', function () { requestAnimationFrame(movePill); });
+
+/* =========================================================
+   BLOQUEIO POR PLANO — cada tela com data-feature mostra um
+   cartão de "recurso do plano X" enquanto o plano não cobre
+   ========================================================= */
+function applyGate(section) {
+  if (!section) return;
+  var f = section.getAttribute('data-feature'); if (!f) return;
+  var locked = !canUse(f), info = FEATURES[f];
+  var gate = section.querySelector(':scope > .gatecard');
+  if (locked && !gate) {
+    gate = document.createElement('div');
+    gate.className = 'card gatecard';
+    section.insertBefore(gate, section.firstChild);
+  }
+  if (gate) {
+    gate.innerHTML = '<div class="gicon">' + svgIcon('lock', 26) + '</div><div class="gtitle">' + esc(info.name) + ' é do plano ' + PLANLBL[info.plan] + '</div>' +
+      '<div class="gdesc">' + esc(info.desc) + '. Ative uma key ' + PLANLBL[info.plan] + ' ou superior para liberar.</div>' +
+      '<button class="btnp gbtn" data-goplans="1">Ativar key</button>';
+  }
+  section.classList.toggle('is-locked', locked);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-goplans]');
+  if (b) { setPage('plans'); setTimeout(function () { $('keyInput').focus(); }, 350); }
+});
+
+/** Leva para Planos explicando qual plano libera o recurso. */
+function askUpgrade(feature) {
+  var info = FEATURES[feature];
+  toast(info.name + ': disponível no plano ' + PLANLBL[info.plan]);
+  setPage(feature === 'perf' ? 'perf' : feature);
+}
 
 /** Faz os blocos da tela subirem em sequência. */
 function animateIn(section) {
@@ -61,12 +99,14 @@ function setPage(id) {
   $('pageTitle').textContent = p[1]; $('pageSub').textContent = p[2];
   var ttl = document.querySelector('.top .ttl'); ttl.classList.remove('swap'); void ttl.offsetWidth; ttl.classList.add('swap');
   $('main').scrollTop = 0;
+  applyGate($('p-' + id));
   movePill();
   animateIn($('p-' + id));
   if (id === 'home') refreshDash();
   if (id === 'game') initGame();
   if (id === 'funcs') renderFuncs();
   if (id === 'perf') { renderTemps(); renderHistory(); }
+  if (id === 'net') initNet();
   if (id === 'hw') renderHw();
   Store.set('orbit_page', id);
 }
@@ -166,7 +206,7 @@ document.addEventListener('keydown', function (e) {
     return;
   }
   if (typing) return;
-  if (e.altKey && e.key >= '1' && e.key <= String(PAGES.length)) { e.preventDefault(); setPage(PAGES[+e.key - 1][0]); }
+  if (e.altKey && e.key >= '1' && e.key <= '9' && PAGES[+e.key - 1]) { e.preventDefault(); setPage(PAGES[+e.key - 1][0]); }
   else if (e.key === '[' && innerWidth >= 1024) setMini(!$('app').classList.contains('mini'));
   else if (e.key === '/') { e.preventDefault(); Palette.open(); }
 });

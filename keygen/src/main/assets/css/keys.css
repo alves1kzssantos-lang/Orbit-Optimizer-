@@ -117,3 +117,12 @@ textarea.fld{height:auto;padding:12px 13px;font-size:12px;line-height:1.5;resize
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0e1611;border:1px solid #2f6b40;font-size:13px;font-weight:600;padding:10px 16px;border-radius:14px;transition:transform .45s var(--bounce),opacity .25s;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* 3.0: acesso por senha e keys curtas */
+.pwrow{display:flex;gap:8px;width:100%;max-width:320px;margin-top:18px}
+.pwrow .fld{flex:1;text-align:center;font-size:16px;letter-spacing:1px}
+.pwbtn{width:auto;padding:0 20px}
+.shake{animation:shake .4s}
+.keybox{font-size:22px;letter-spacing:2px;text-align:center;padding:16px 12px}
+.keyfld{text-transform:uppercase;text-align:center;letter-spacing:2px;font-size:17px}
+.hkey{margin-top:6px;font-size:14px;letter-spacing:1.5px;color:var(--greenl)}

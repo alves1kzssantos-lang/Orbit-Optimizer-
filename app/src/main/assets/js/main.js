@@ -3,7 +3,7 @@
    vídeo → entrada animada → menu
    ========================================================= */
 
-var APP_VERSION = '2.2';
+var APP_VERSION = '3.0';
 
 /* ---------- vídeo de abertura ---------- */
 var vid = $('loadvid'), skip = $('skip'), entered = false;
@@ -15,8 +15,14 @@ function afterLoad() {
     if (warn) setTimeout(function () { toast(warn); }, 1600);
   });
 }
+// O vídeo só aparece quando começa a tocar de verdade: nada de quadro vazio
+// ou ícone de "reproduzir". Se não começar logo, segue direto para a entrada.
+var vidStarted = false;
+vid.addEventListener('playing', function () { vidStarted = true; vid.classList.add('on'); });
 vid.addEventListener('ended', afterLoad);
-vid.play().catch(function () {});
+vid.addEventListener('error', afterLoad);
+vid.play().catch(function () { afterLoad(); });
+setTimeout(function () { if (!vidStarted) afterLoad(); }, 1800);
 setTimeout(function () { skip.classList.add('show'); }, 1200);
 skip.addEventListener('click', afterLoad);
 setTimeout(function () { if (!entered) afterLoad(); }, 7000);
@@ -27,6 +33,7 @@ function playEntrance() {
   boot.classList.add('on');
   show('app');
   $('load').classList.remove('on');
+  try { vid.pause(); } catch (e) {}
   setTimeout(function () {
     boot.classList.add('out');
     $('app').classList.add('enter');
@@ -41,10 +48,13 @@ function applyUser() {
   $('u-name').textContent = cur.name;
   $('u-plan').textContent = PLANLBL[cur.plan] + (cur.plan === 'free' ? ' · toque para ativar' : (cur.permanent ? '' : ' · ' + cur.days + 'd'));
   $('u-av').textContent = (cur.name[0] || 'O').toUpperCase();
-  $('devBtn').classList.toggle('hidden', cur.plan !== 'dev');
   if (cur.plan !== 'dev') devUnlocked = false;
+  $('devBtn').classList.toggle('hidden', !canUse('devmode'));
+  buildNav();
+  movePill();
   $('navFnCount').textContent = ALL.filter(fnUnlocked).length;
-  renderPlans(); renderFuncs(); renderHw();
+  document.querySelectorAll('.page[data-feature]').forEach(applyGate);
+  renderPlans(); renderFuncs(); renderAbout();
 }
 
 /* ---------- monta o app ---------- */
@@ -56,7 +66,7 @@ function initApp() {
   $('appVer').textContent = APP_VERSION; $('aboutVer').textContent = APP_VERSION;
   setMini(!!Store.get('orbit_side_mini', false));
 
-  buildNav(); buildTiles(); buildChips(); renderAbout(); renderLastBoost();
+  buildTiles(); buildChips(); renderLastBoost();
   renderHwGuide(); renderHistory();
   applyUser();
   var lg = Store.get('orbit_legacy_last', null);
