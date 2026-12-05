@@ -153,7 +153,7 @@ function buildChips() {
   $('chips').innerHTML = CATS.map(function (c) {
     return '<button class="chip' + (c[0] === curCat ? ' on' : '') + '" data-cat="' + c[0] + '">' + esc(c[1]) + '</button>';
   }).join('');
-  $('legend').innerHTML = ['i', 'a', 't', 's', 'x'].map(function (k) {
+  $('legend').innerHTML = ['i', 'a', 't', 'p', 'o', 's', 'x'].filter(function (k) { return ALL.some(function (f) { return f.kind === k; }); }).map(function (k) {
     return '<span class="pill" style="background:' + KIND[k][1] + ';color:' + KIND[k][2] + '">' + KIND[k][0] + '</span>';
   }).join('');
 }
@@ -194,6 +194,7 @@ var boostRun = false;
 $('boostbtn').addEventListener('click', function () {
   if (boostRun) return;
   if (!Native.isNative) return toast('O Boost funciona no app Android.');
+  if (Perms.load().limited) { Boost4.deepOpen('stop'); return; }
   boostRun = true;
   var btn = this; btn.disabled = true; $('boostsub').textContent = 'medindo…';
   doBoost(function (r) {
@@ -263,8 +264,8 @@ function initGame() {
    ========================================================= */
 var PLAN_INFO = [
   ['free', 'Orbit Free', 'Sem key', '5', ['Início ao vivo', 'Boost de RAM', '5 funções'], ''],
-  ['sig', 'Orbit Signature', 'Por dias', '50', ['Tudo do Free', 'Rede: limpeza e diagnóstico', 'Orbit Legacy', '50 funções'], ''],
-  ['prm', 'Orbit Premium', 'Por dias', '90', ['Tudo do Signature', 'Desempenho e Game Boost', 'Modo Jogo', 'Hardware e BIOS', '90 funções'], 'prm'],
+  ['sig', 'Orbit Signature', 'Por dias', '50', ['Tudo do Free', 'Limpeza real do armazenamento', 'Rede: limpeza e diagnóstico', 'Orbit Legacy', '50 funções'], ''],
+  ['prm', 'Orbit Premium', 'Por dias', '90', ['Tudo do Signature', 'Monitor de FPS por cima dos jogos', 'Modo Jogo com perfil por jogo', 'Automação, alertas e perfis', 'Desempenho e Game Boost', 'Hardware e BIOS', '90 funções'], 'prm'],
   ['ult', 'Orbit Ultimate', 'Permanente', '165', ['Tudo do Premium', 'As 165 funções', 'Sem prazo de validade'], 'ult']
 ];
 
@@ -348,10 +349,11 @@ $('ulGo').addEventListener('click', function () {
 });
 
 function renderAbout() {
-  var c = { i: 0, a: 0, t: 0, s: 0, x: 0 };
+  var c = { i: 0, a: 0, t: 0, s: 0, p: 0, o: 0, x: 0 };
   ALL.forEach(function (f) { c[f.kind]++; });
   $('aboutCounts').innerHTML = 'Como as 165 funções agem: <b style="color:var(--greenl)">' + (c.i + c.a) + '</b> leem ou agem direto no aparelho, <b style="color:#9fd4ff">' + c.t +
-    '</b> são testes que rodam no app, <b style="color:var(--info)">' + c.s + '</b> abrem a tela certa do sistema e <b style="color:var(--mut)">' + c.x + '</b> chegam em próximas versões.';
+    '</b> são testes e ferramentas que rodam no app, <b style="color:var(--greenl)">' + c.p + '</b> abrem uma tela do Orbit (Limpeza, Monitor, Jogos, Rede), <b style="color:var(--purple)">' + c.o +
+    '</b> são rotinas e alertas automáticos e <b style="color:var(--info)">' + c.s + '</b> abrem a tela certa do sistema.' + (c.x ? ' ' + c.x + ' ainda em breve.' : ' Nenhuma "em breve".');
 }
 
 /* =========================================================

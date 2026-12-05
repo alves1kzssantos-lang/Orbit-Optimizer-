@@ -311,6 +311,10 @@ function doBoost(cb) {
 var ACTIONS = {
   boost: function () {
     if (!Native.isNative) return toast('O Boost funciona no app Android.');
+    if (typeof Perms !== 'undefined' && Perms.load().limited) {
+      return Sheet.open('Boost', '<div class="warnbox">No Android 14 ou mais novo, o sistema não deixa nenhum app fechar outros apps direto. O Boost que funciona aqui é o <b>Boost profundo</b>: o Orbit Assistente toca em "Forçar parada" em cada app por você.</div>' +
+        '<button class="optbtn" onclick="Sheet.close();Boost4.deepOpen(\'stop\')">Boost profundo</button>');
+    }
     Sheet.open('Encerrando segundo plano', '<div class="bigval">…</div>' + note('Medindo a RAM livre antes e depois.'));
     doBoost(function (r) {
       if (!r) return Sheet.body('<div class="empty">Não foi possível executar.</div>');

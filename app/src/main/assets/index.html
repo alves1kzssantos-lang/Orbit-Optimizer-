@@ -195,15 +195,95 @@
         <div class="flist" id="flist"></div>
       </section>
 
+      <!-- LIMPEZA -->
+      <section class="page" id="p-clean" data-feature="clean">
+        <div class="grid g-hero">
+          <div class="card glow">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Limpeza real<span class="sp"></span><span class="muted" id="clWhen"></span></div>
+            <div class="clhero">
+              <div class="ring" id="clRing"></div>
+              <div class="clnums"><div class="muted" id="clFreeTxt">Armazenamento</div><div class="clbig" id="clFound">—</div><div class="muted" id="clFoundSub">Toque em Analisar para procurar lixo, miniaturas, APKs e duplicados</div></div>
+            </div>
+            <div class="prog"><div class="progfill" id="clFill"></div></div>
+            <div class="muted mono clpath" id="clPath"></div>
+            <div class="acts"><button class="optbtn" id="clScan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> Analisar</button><button class="btng hidden" id="clStop">Parar</button></div>
+            <div id="clPerms"></div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg> Cache dos apps<span class="sp"></span></div>
+            <div id="clApps"></div>
+          </div>
+        </div>
+        <div class="cbar hidden" id="clBar">
+          <div class="cbt"><b id="clSel">0 B</b><span id="clSelN">0 itens marcados</span></div>
+          <button class="btng sm" id="clAll">Marcar seguros</button><button class="btng sm" id="clNone">Desmarcar</button>
+          <button class="btnp" id="clGo">Limpar</button>
+        </div>
+        <div class="cgrid" id="clCats"></div>
+        <div class="card" style="margin-top:12px"><div class="clabel">Histórico de limpezas</div><div id="clHist" style="margin-top:6px"></div></div>
+      </section>
+
+      <!-- MONITOR -->
+      <section class="page" id="p-monitor" data-feature="monitor">
+        <div class="grid g-hero">
+          <div class="card glow">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M6 13l3-4 3 3 3-5 3 4M8 21h8"/></svg> Monitor flutuante<span class="sp"></span><span class="srcpill" id="mnState">desligado</span></div>
+            <div class="mnstage"><div class="mnpill" id="mnPill"></div></div>
+            <div class="acts"><button class="optbtn" id="mnToggle">Ligar monitor</button><button class="btng" id="mnFps">Medir FPS</button></div>
+            <div class="muted" id="mnNote" style="margin-top:8px"></div>
+            <div class="muted" id="mnErr" style="color:var(--warn)"></div>
+            <div id="mnPerms" style="margin-top:8px"></div>
+          </div>
+          <div class="card">
+            <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Ao vivo<span class="sp"></span><span class="muted">a cada 1 s</span></div>
+            <div class="mngrid" id="mnLive"></div>
+            <div class="note">FPS = quantas vezes por segundo a imagem da tela muda, medido pela captura de tela (o Android pede sua confirmação). Num jogo, acompanha o FPS do jogo até o limite da tela.</div>
+          </div>
+        </div>
+        <div class="grid g-2" style="margin-top:12px">
+          <div class="card"><div class="clabel">O que aparece no painel</div><div id="mnShow" style="margin-top:6px"></div></div>
+          <div class="card"><div class="clabel">Mira</div><div id="mnCross" style="margin-top:6px"></div></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="clabel">Histórico<span class="sp"></span><div class="seg sm" id="mnRange"><button data-h="24" class="on">24 h</button><button data-h="168">7 dias</button></div></div>
+          <div id="mnChart" style="margin-top:8px"></div><div id="mnChartRam" style="margin-top:6px"></div>
+        </div>
+        <div class="card" style="margin-top:12px"><div class="clabel">Sessões de jogo<span class="sp"></span><button class="btng sm" id="mnClearSess">Apagar</button></div><div id="mnSessions" style="margin-top:6px"></div></div>
+      </section>
+
+      <!-- AUTOMAÇÃO -->
+      <section class="page" id="p-auto" data-feature="auto">
+        <div class="grid g-hero">
+          <div class="card glow"><div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Rotinas automáticas</div><div id="auList" style="margin-top:6px"></div></div>
+          <div class="card"><div class="clabel">Para as rotinas funcionarem</div><div id="auPerms" style="margin-top:6px"></div><div class="note">O Android decide o minuto exato de cada rotina para poupar bateria. Elas continuam depois de reiniciar.</div></div>
+        </div>
+        <div class="grid g-2" style="margin-top:12px">
+          <div class="card"><div class="clabel">Alertas</div><div id="auAlerts" style="margin-top:6px"></div></div>
+          <div class="card"><div class="clabel">Ao ligar o celular</div><div id="auBoot" style="margin-top:6px"></div></div>
+        </div>
+        <div class="grid g-2" style="margin-top:12px">
+          <div class="card"><div class="clabel">Perfis rápidos</div><div id="auProfiles" style="margin-top:6px"></div></div>
+          <div class="card"><div class="clabel">Atalhos fora do app</div><div id="auShortcuts" style="margin-top:6px"></div></div>
+        </div>
+      </section>
+
       <!-- MODO JOGO -->
       <section class="page" id="p-game" data-feature="game">
-        <div class="muted" style="margin-bottom:12px">Cores mais vivas só enquanto você joga. Ao sair, volta ao normal.</div>
-        <div class="cmp" id="cmp"><canvas class="before" id="cbefore"></canvas><canvas class="after" id="cafter"></canvas><div class="tag" style="left:10px">ANTES</div><div class="tag" id="aftertag" style="right:10px;color:var(--green)">DEPOIS +100%</div><div class="divd" id="divd"></div><div class="knob" id="knob">⇄</div></div>
-        <div class="muted" style="margin-top:6px">Prévia ilustrativa. O resultado real depende do seu monitor.</div>
-        <div class="card" style="margin-top:12px">
-          <div style="display:flex;align-items:center"><div style="flex:1"><div class="muted">INTENSIDADE</div><div id="intlabel" style="color:var(--green);font-weight:700">Intenso</div></div><div style="font-size:40px;font-weight:900">+<span id="intval">100</span><small style="font-size:18px">%</small></div></div>
-          <input class="slider" id="satslider" type="range" min="0" max="100" value="100">
-          <div class="presets" id="presets"></div>
+        <div class="card glow">
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15 12h.01M18 12h.01"/></svg> Seus jogos<span class="sp"></span><button class="btng sm" id="gmAdd">Adicionar app</button></div>
+          <div class="muted" style="margin-top:4px">"Jogar" aplica o perfil do jogo (boost, Não perturbe, brilho, monitor e mira) e abre o jogo.</div>
+          <div class="gmgrid" id="gmGrid"></div>
+        </div>
+        <div class="grid g-2" style="margin-top:12px">
+          <div class="card"><div class="clabel">Últimas sessões</div><div id="gmSess" style="margin-top:6px"></div></div>
+          <div class="card">
+            <div class="clabel">Cores mais vivas<span class="sp"></span><button class="btng sm" id="gmColors">Abrir cores da tela</button></div>
+            <div class="cmp" id="cmp" style="margin-top:8px"><canvas class="before" id="cbefore"></canvas><canvas class="after" id="cafter"></canvas><div class="tag" style="left:10px">ANTES</div><div class="tag" id="aftertag" style="right:10px;color:var(--green)">DEPOIS +100%</div><div class="divd" id="divd"></div><div class="knob" id="knob">⇄</div></div>
+            <div style="display:flex;align-items:center;margin-top:8px"><div style="flex:1"><div class="muted">INTENSIDADE</div><div id="intlabel" style="color:var(--green);font-weight:700">Intenso</div></div><div style="font-size:30px;font-weight:900">+<span id="intval">100</span><small style="font-size:15px">%</small></div></div>
+            <input class="slider" id="satslider" type="range" min="0" max="100" value="100">
+            <div class="presets" id="presets"></div>
+            <div class="note">Prévia do efeito. No Android a saturação real fica no modo de cor da tela (Vívido / Saturado / Intenso, conforme o fabricante): o botão acima abre essa tela.</div>
+          </div>
         </div>
       </section>
 
@@ -217,6 +297,10 @@
             <div class="card"><div class="bval" id="b-cache">—</div><div class="muted">cache do Orbit</div></div>
           </div>
           <div class="note" id="boostNote">O Boost encerra apps em segundo plano e mede a RAM livre antes e depois. O app que você está usando e os serviços do sistema não são tocados.</div>
+        </div>
+        <div class="card glow" style="margin-top:12px">
+          <div class="clabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Boost profundo · Orbit Assistente<span class="sp"></span></div>
+          <div id="bxDeep" style="margin-top:8px"></div>
         </div>
       </section>
 
@@ -245,7 +329,7 @@
 
       <!-- SOBRE -->
       <section class="page" id="p-about">
-        <div class="card" style="font-size:13px;line-height:1.6;color:#c9d3cc">Orbit Optimizer <span id="aboutVer">2.0</span> · Android 7+ e PC. 165 funções em 15 categorias pra deixar aparelhos fracos rápidos: memória, CPU, jogos, bateria, rede e mais, além do Modo Jogo com saturação.</div>
+        <div class="card" style="font-size:13px;line-height:1.6;color:#c9d3cc">Orbit Optimizer <span id="aboutVer">4.0</span> · Android 7+ e PC. 165 funções em 15 categorias, limpeza real do armazenamento, monitor de FPS por cima dos jogos, automações, Orbit Assistente, widget e bloco nas configurações rápidas.</div>
         <div class="card" style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--mut)" id="aboutCounts"></div>
         <div class="card" style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--mut)">
           <b style="color:#c9d3cc">Atalhos no computador</b><br>
@@ -287,10 +371,17 @@
 <script src="js/license.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/sheets.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/v4core.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/performance.js"></script>
 <script src="js/net.js"></script>
 <script src="js/hwguide.js"></script>
+<script src="js/clean.js"></script>
+<script src="js/monitor.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/games.js"></script>
+<script src="js/tools4.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -15,10 +15,13 @@ function planRank(p) { return { free: 0, sig: 1, prm: 2, ult: 3, dev: 4 }[p] || 
 
 /** Plano mínimo de cada área do app. */
 var FEATURES = {
+  clean:   { plan: 'sig', name: 'Limpeza', desc: 'Varredura real do armazenamento: lixo, miniaturas, APKs, duplicados e cache dos apps' },
   net:     { plan: 'sig', name: 'Rede', desc: 'Limpeza e diagnóstico da conexão, DNS e Wi-Fi' },
+  monitor: { plan: 'prm', name: 'Monitor', desc: 'Painel flutuante com FPS, RAM, CPU, temperatura e ping por cima dos jogos' },
+  auto:    { plan: 'prm', name: 'Automação', desc: 'Rotinas automáticas, alertas, perfis, bloco, widget e atalhos' },
   legacy:  { plan: 'sig', name: 'Orbit Legacy', desc: 'Varredura do que atrapalha o jogo e do que esquenta' },
   perf:    { plan: 'prm', name: 'Desempenho', desc: 'Game Boost com ajustes reais, temperaturas e histórico' },
-  game:    { plan: 'prm', name: 'Modo Jogo', desc: 'Saturação de cores para jogar' },
+  game:    { plan: 'prm', name: 'Modo Jogo', desc: 'Seus jogos com boost, perfil por jogo, sessões e mira' },
   hw:      { plan: 'prm', name: 'Hardware e BIOS', desc: 'Passo a passo para PC, guia em PDF e BIOS' },
   devmode: { plan: 'dev', name: 'DEVMODE', desc: 'Diagnóstico completo e acesso total' }
 };

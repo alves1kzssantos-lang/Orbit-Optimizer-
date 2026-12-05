@@ -3,7 +3,7 @@
    vídeo → entrada animada → menu
    ========================================================= */
 
-var APP_VERSION = '3.0';
+var APP_VERSION = '4.0';
 
 /* ---------- vídeo de abertura ---------- */
 var vid = $('loadvid'), skip = $('skip'), entered = false;
@@ -40,6 +40,7 @@ function playEntrance() {
     movePill();
     animateIn($('p-' + curPage));
     setTimeout(function () { boot.classList.remove('on', 'out'); $('app').classList.remove('enter'); }, 1400);
+    takeLaunch();
   }, 1300);
 }
 
@@ -67,6 +68,7 @@ function initApp() {
   setMini(!!Store.get('orbit_side_mini', false));
 
   buildTiles(); buildChips(); renderLastBoost();
+  Clean.init(); Games.init(); Auto.init(); Perms.load();
   renderHwGuide(); renderHistory();
   applyUser();
   var lg = Store.get('orbit_legacy_last', null);

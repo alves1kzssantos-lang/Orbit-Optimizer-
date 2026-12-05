@@ -6,12 +6,15 @@
 var PAGES = [
   // id, nome, subtítulo, ícone, seção
   ['home', 'Início', 'Leitura ao vivo do aparelho', 'home', 'Principal'],
+  ['clean', 'Limpeza', 'Lixo, duplicados e cache dos apps', 'clean', 'Principal'],
+  ['boost', 'Boost', 'Libera RAM de verdade', 'boost', 'Principal'],
+  ['monitor', 'Monitor', 'FPS e desempenho por cima dos jogos', 'monitor', 'Principal'],
+  ['game', 'Modo Jogo', 'Seus jogos com boost, perfil e sessões', 'game', 'Principal'],
   ['perf', 'Desempenho', 'Game Boost, temperaturas e histórico', 'perf', 'Principal'],
   ['net', 'Rede', 'Limpeza e diagnóstico da conexão', 'net', 'Principal'],
   ['legacy', 'Orbit Legacy', 'Varredura do que atrapalha e esquenta', 'scan', 'Principal'],
-  ['funcs', 'Funções', '165 funções em 15 categorias', 'funcs', 'Principal'],
-  ['game', 'Modo Jogo', 'Saturação de cores', 'game', 'Principal'],
-  ['boost', 'Boost', 'Libera RAM com 1 toque', 'boost', 'Principal'],
+  ['funcs', 'Funções', '165 funções em 15 categorias', 'funcs', 'Ferramentas'],
+  ['auto', 'Automação', 'Rotinas, alertas, perfis e atalhos', 'auto', 'Ferramentas'],
   ['hw', 'Hardware e BIOS', 'Passo a passo para PC · Pro', 'chip', 'Guias'],
   ['plans', 'Planos', 'Seu acesso', 'plans', 'Conta'],
   ['about', 'Sobre', 'Versão e atalhos', 'about', 'Conta']
@@ -103,7 +106,11 @@ function setPage(id) {
   movePill();
   animateIn($('p-' + id));
   if (id === 'home') refreshDash();
-  if (id === 'game') initGame();
+  if (id === 'game' && canUse('game')) { initGame(); Games.render(); }
+  if (id === 'clean' && canUse('clean')) Clean.enter();
+  if (id === 'monitor' && canUse('monitor')) Mon.enter();
+  if (id === 'auto' && canUse('auto')) Auto.render();
+  if (id === 'boost') Boost4.render();
   if (id === 'funcs') renderFuncs();
   if (id === 'perf') { renderTemps(); renderHistory(); }
   if (id === 'net') initNet();
@@ -123,7 +130,7 @@ $('sideCollapse').addEventListener('click', function () { setMini(!$('app').clas
 /* ---------- dica ao passar o mouse quando a barra está só com ícones ---------- */
 (function () {
   var tip = $('tip');
-  function railMode() { return innerWidth < 1024 || $('app').classList.contains('mini'); }
+  function railMode() { return !isDesk() || $('app').classList.contains('mini'); }
   $('side').addEventListener('mouseover', function (e) {
     var b = e.target.closest('[data-tip]'); if (!b || !railMode()) return;
     var r = b.getBoundingClientRect();
@@ -207,6 +214,6 @@ document.addEventListener('keydown', function (e) {
   }
   if (typing) return;
   if (e.altKey && e.key >= '1' && e.key <= '9' && PAGES[+e.key - 1]) { e.preventDefault(); setPage(PAGES[+e.key - 1][0]); }
-  else if (e.key === '[' && innerWidth >= 1024) setMini(!$('app').classList.contains('mini'));
+  else if (e.key === '[' && isDesk()) setMini(!$('app').classList.contains('mini'));
   else if (e.key === '/') { e.preventDefault(); Palette.open(); }
 });
