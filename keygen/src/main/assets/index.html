@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Keys</title>
+<link rel="stylesheet" href="css/keys.css">
+</head>
+<body>
+
+<!-- ============ ACESSO ============ -->
+<section class="scr on" id="lock">
+  <div class="lockbox">
+    <img class="logo float" src="img/keys-orb.png" alt="">
+    <div class="h1">Orbit Keys</div>
+    <div class="muted">Digite a senha de acesso</div>
+    <div class="pwrow">
+      <input class="fld pw" id="pw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Senha">
+      <button class="btnp pwbtn" id="pwGo">Entrar</button>
+    </div>
+    <div class="err" id="lockErr"></div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section class="scr" id="app">
+  <header class="head">
+    <img class="logo sm" src="img/keys-orb.png" alt="">
+    <div class="ttl"><b>Orbit Keys</b><span id="signStatus">—</span></div>
+    <button class="ibtn" id="lockBtn" aria-label="Bloquear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+  </header>
+
+  <main class="main">
+    <!-- GERAR -->
+    <div class="tab on" id="t-new">
+      <div class="card">
+        <div class="lbl">Nome do cliente (fica no seu histórico)</div>
+        <input class="fld" id="fName" maxlength="40" placeholder="Ex.: João Silva">
+        <div class="lbl">Plano</div>
+        <div class="seg" id="fPlan"></div>
+        <div class="lbl">Validade</div>
+        <div class="chips" id="fDays"></div>
+        <div class="row2 hidden" id="customRow"><div><div class="lbl">Dias</div><input class="fld" id="fCustom" type="number" min="1" max="3650" value="45"></div><div></div></div>
+        <div class="lbl">Observação (fica só no seu histórico)</div>
+        <input class="fld" id="fNote" maxlength="80" placeholder="Ex.: pagou via Pix">
+        <div class="summary" id="summary"></div>
+        <button class="btnp" id="genBtn">Gerar key</button>
+      </div>
+
+      <div class="card result hidden" id="result">
+        <div class="rhead"><span class="ok">✓</span><div><b id="rName">—</b><div class="muted" id="rMeta">—</div></div></div>
+        <div class="keybox mono" id="rKey"></div>
+        <div class="acts">
+          <button class="btnp" id="rShare">Compartilhar</button>
+          <button class="btng" id="rCopy">Copiar key</button>
+          <button class="btng" id="rCopyMsg">Copiar mensagem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="tab" id="t-hist">
+      <div class="histtop">
+        <input class="fld" id="hSearch" placeholder="Buscar por nome, key ou ID…">
+        <button class="btng" id="hExport">Exportar</button>
+      </div>
+      <div class="stats" id="hStats"></div>
+      <div id="hList"></div>
+    </div>
+
+    <!-- CONFERIR -->
+    <div class="tab" id="t-check">
+      <div class="card">
+        <div class="lbl">Cole uma key para conferir</div>
+        <input class="fld mono keyfld" id="cKey" maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
+        <button class="btnp" id="cBtn">Conferir</button>
+        <div id="cOut"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Segurança</div>
+        <div class="muted" style="line-height:1.6">Cada key tem 16 caracteres com uma autenticação embutida: uma key digitada errada, alterada ou inventada não ativa nada no Orbit Optimizer.<br>Prints de tela ficam bloqueados neste app.</div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button class="on" data-t="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Gerar</button>
+    <button data-t="hist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg>Histórico</button>
+    <button data-t="check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Conferir</button>
+  </nav>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="js/keys.js"></script>
+</body>
+</html>
