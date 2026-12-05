@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Orbit Optimizer</string>
+    <string name="tile_label">Orbit Boost</string>
+    <string name="widget_label">Orbit RAM</string>
+    <string name="widget_desc">RAM em uso, espaço livre, temperatura e botão de Boost</string>
+    <string name="listener_label">Orbit: contador de notificações</string>
+    <string name="assist_label">Orbit Assistente</string>
+    <string name="assist_desc">Faz por você o Boost profundo e a limpeza de cache: abre a tela de cada app nas Configurações e toca em \"Forçar parada\" ou \"Limpar cache\". Só age quando você manda pelo Orbit, só em telas das Configurações, e nunca toca em \"Limpar dados\" ou \"Desinstalar\". Não lê nem guarda o que aparece na tela.</string>
+    <string name="sc_boost">Boost</string>
+    <string name="sc_boost_l">Boost de RAM</string>
+    <string name="sc_clean">Limpeza</string>
+    <string name="sc_clean_l">Limpeza de lixo</string>
+    <string name="sc_monitor">Monitor</string>
+    <string name="sc_monitor_l">Monitor de FPS</string>
+    <string name="sc_game">Jogos</string>
+    <string name="sc_game_l">Modo Jogo</string>
 </resources>

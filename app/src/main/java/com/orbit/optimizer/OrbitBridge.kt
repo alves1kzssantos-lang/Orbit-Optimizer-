@@ -431,7 +431,11 @@ class OrbitBridge(private val activity: Activity, private val web: android.webki
         "security" to "android.settings.SECURITY_SETTINGS",
         "accessibility" to "android.settings.ACCESSIBILITY_SETTINGS",
         "location" to "android.settings.LOCATION_SOURCE_SETTINGS",
-        "about" to "android.settings.DEVICE_INFO_SETTINGS"
+        "about" to "android.settings.DEVICE_INFO_SETTINGS",
+        "sysupdate" to "android.settings.SYSTEM_UPDATE_SETTINGS",
+        "usage" to "android.settings.USAGE_ACCESS_SETTINGS",
+        "storageManager" to "android.os.storage.action.MANAGE_STORAGE",
+        "notifications" to "android.settings.NOTIFICATION_SETTINGS"
     )
 
     /** Abre uma tela do sistema pela chave (lista fechada acima). Cai em Configurações se a tela não existir no aparelho. */

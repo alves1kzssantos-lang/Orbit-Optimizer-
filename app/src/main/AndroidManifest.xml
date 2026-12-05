@@ -10,24 +10,46 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <!-- Boost: encerrar processos em segundo plano de outros apps -->
+    <!-- Limpeza (Android 7–10): apagar arquivos lixo no armazenamento -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:ignore="ScopedStorage" />
+    <!-- Limpeza (Android 11+): "Acesso a todos os arquivos", liberado pelo usuário -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Boost: encerrar processos em segundo plano de outros apps (Android 7–13) -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- Teste de vibração -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Botão "Desinstalar" na lista de apps (o Android sempre pede confirmação) -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Game Boost: brilho, tempo de tela, sons e vibração de toque, rotação (o usuário libera em Configurações) -->
+    <!-- Game Boost e perfis: brilho, tempo de tela, sons e vibração de toque (o usuário libera) -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <!-- Game Boost: Não perturbe (o usuário libera em Configurações) -->
+    <!-- Game Boost e perfis: Não perturbe (o usuário libera) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-
-    <!-- Android 11+: só enxerga outros apps declarados aqui. Apps com ícone bastam. -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-    </queries>
+    <!-- Monitor flutuante por cima dos jogos (o usuário libera) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Contador de FPS: captura de tela confirmada pelo usuário a cada vez -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- App em primeiro plano, apps sem uso e cache de cada app (o usuário libera "Acesso ao uso") -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Rotinas automáticas continuam depois de reiniciar -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Teste de microfone (pedido só quando o teste é aberto) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Lista completa de apps: limpeza, rastreadores, backup e Boost profundo -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Pedir para o monitor não ser fechado pela economia de bateria -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:allowBackup="true"
@@ -36,18 +58,110 @@
         android:label="@string/app_name"
         android:hardwareAccelerated="true"
         android:supportsRtl="true"
+        android:requestLegacyExternalStorage="true"
         android:theme="@style/Theme.Orbit">
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true"
-            android:screenOrientation="portrait"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Pede a captura de tela para o contador de FPS (invisível) -->
+        <activity
+            android:name=".ProjectionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Monitor flutuante (FPS, RAM, CPU, temperatura, bateria e ping) -->
+        <service
+            android:name=".MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|mediaProjection">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Painel de desempenho flutuante (FPS, RAM, CPU, temperatura) mostrado por cima dos jogos enquanto o usuário deixa ligado" />
+        </service>
+
+        <!-- Rotinas automáticas -->
+        <service
+            android:name=".OrbitJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Bloco "Orbit Boost" nas configurações rápidas -->
+        <service
+            android:name=".BoostTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_boost"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Conta notificações por app (não lê o conteúdo) -->
+        <service
+            android:name=".NotifCounterService"
+            android:exported="true"
+            android:label="@string/listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Orbit Assistente: Boost profundo e limpeza de cache app por app (Acessibilidade) -->
+        <service
+            android:name=".AssistService"
+            android:exported="true"
+            android:label="@string/assist_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/assist_service" />
+        </service>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".ActionReceiver"
+            android:exported="false" />
+
+        <!-- Widget de RAM -->
+        <receiver
+            android:name=".RamWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ram_info" />
+        </receiver>
     </application>
 </manifest>
