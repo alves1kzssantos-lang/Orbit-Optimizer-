@@ -110,11 +110,11 @@ var Mon = (function () {
     lineChart($('mnChart'), [
       { name: 'Bateria °C', color: '#39e46b', v: h.map(function (r) { return [r[0], r[2]]; }) },
       { name: 'CPU °C', color: '#ff9b5e', v: h.map(function (r) { return [r[0], r[6]]; }) }
-    ], { h: 180, xFmt: range > 24 ? dayHour : hhmm, yFmt: function (v) { return fmtNum(v) + '°'; }, empty: 'Sem amostras ainda. O histórico grava a cada 15 min (tela Automação) e a cada 5 min com o monitor ligado.' });
+    ], { h: 180, xFmt: dayHour, yFmt: function (v) { return fmtNum(v) + '°'; }, empty: 'Sem amostras ainda. O histórico grava a cada 15 min (tela Automação) e a cada 5 min com o monitor ligado.' });
     lineChart($('mnChartRam'), [
       { name: 'RAM %', color: '#a9c1ff', v: h.map(function (r) { return [r[0], r[1]]; }) },
       { name: 'Bateria %', color: '#f3c66b', v: h.map(function (r) { return [r[0], r[3]]; }) }
-    ], { h: 150, yMin: 0, yMax: 100, xFmt: range > 24 ? dayHour : hhmm, yFmt: function (v) { return Math.round(v) + '%'; }, empty: ' ' });
+    ], { h: 150, yMin: 0, yMax: 100, xFmt: dayHour, yFmt: function (v) { return Math.round(v) + '%'; }, empty: ' ' });
   }
 
   function renderSessions() {

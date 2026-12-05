@@ -120,7 +120,7 @@ function histSheet(kind) {
   var hours = 24;
   function draw() {
     var h = Native.get('history', hours) || [];
-    var xf = hours > 24 ? dayHour : hhmm;
+    var xf = dayHour;
     var html = '<div class="seg" id="hsR"><button data-h="24" class="' + (hours === 24 ? 'on' : '') + '">24 h</button><button data-h="168" class="' + (hours === 168 ? 'on' : '') + '">7 dias</button></div><div id="hsC" style="margin-top:10px"></div><div id="hsK"></div>';
     Sheet.body(html);
     var em = 'Sem amostras ainda. Ligue "Histórico 24 h" na tela Automação (já vem ligado) ou o monitor.';

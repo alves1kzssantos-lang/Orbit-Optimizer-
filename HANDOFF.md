@@ -1,4 +1,4 @@
-# HANDOFF — Orbit Optimizer 2.0
+# HANDOFF — Orbit Optimizer 4.0
 
 ## Pedido
 Aprimorar o Orbit Optimizer (APK Android em WebView) "de outro nível":
@@ -51,6 +51,49 @@ códigos/chave de acesso.
 - Sem WhatsApp no app e no gerador; gerador abre com a senha (chave mestre).
 - Pendente: repositório privado (o segredo das keys só pode subir depois disso);
   assinatura fixa dos APKs (keystore) também depende do repositório privado.
+
+## Rodada 5 (4.0 — limpeza real, monitor fora do app, automações, celular deitado)
+Pedido: versão nova com sistemas novos, limpeza que tira "até 1 GB", tudo do APK
+funcionando, monitor fora do app com FPS, e o celular deitado com o layout de PC.
+
+Nativo (app/src/main/java/com/orbit/optimizer):
+- `ProBridge.kt` = window.OrbitPro (a OrbitBridge da 3.0 continua igual).
+- `StorageCleaner.kt`: varre o armazenamento (e SD), categorias junk/thumbs/cache
+  (Android/data só até o 10)/apkold/empty/trash/apk/dupmedia/dup/old/large; duplicados
+  por tamanho → MD5 parcial → MD5 completo (teto 6 GB). Apaga só o marcado e confere
+  tamanho+data antes. Cache dos apps: StorageStatsManager (Acesso ao uso);
+  Android 11+: StorageManager.ACTION_CLEAR_APP_CACHE (cache EXTERNO de todos os apps);
+  Android 8–10: StorageManager.allocateBytes.
+- `MonitorService.kt` (FGS specialUse|mediaProjection) + `MonitorOverlay.kt` (painel
+  arrastável, mira em janela não tocável com alpha 0,8) + `FpsMeter.kt` (display virtual
+  de 120 px; conta quadros entregues = atualizações da tela) + `ProjectionActivity.kt`.
+  Sessões de jogo, quedas, calor por app, alertas, histórico a cada 5 min.
+- `Automations.kt` (JobScheduler: clean, charge, space, weekly, reboot, ram, sampler,
+  alerts + rotina ao ligar), `BootReceiver.kt`, `BoostTileService.kt`, `RamWidget.kt`,
+  `NotifCounterService.kt` (só conta), `ActionReceiver.kt`, `Notifier.kt`, `History.kt`.
+- `Booster.kt`: **Android 14+ não deixa killBackgroundProcesses agir em outros apps**
+  (mudança para todos os apps no Android 14). Por isso:
+- `AssistService.kt` (Acessibilidade "Orbit Assistente"): Boost profundo (toca em
+  "Forçar parada" + OK) e cache app por app ("Armazenamento" → "Limpar cache").
+  Textos lidos do próprio app Configurações (force_stop, storage_settings_for_app,
+  storage_label, clear_cache_btn_text, dlg_ok) + textos fixos pt/en/es. Nunca usa IDs
+  de botão da página (só android:id/button1 no diálogo de confirmação).
+- `Tasks.kt`: estresse (todos os núcleos), teste de armazenamento, rastreadores (lê a
+  tabela de tipos dos .dex), backup de APK (.apks se dividido), microfone, PDF térmico.
+
+Web (assets): telas novas Limpeza (`clean.js`), Monitor (`monitor.js`), Automação
+(`auto.js`), Modo Jogo virou lançador com perfil por jogo + Boost profundo (`games.js`),
+funções novas (`tools4.js`), peças comuns (`v4core.js`), QR (`js/vendor/qrcode.js`,
+qrcode-generator 1.4.4, MIT). Catálogo: 0 "Em breve" (kinds novos p: tela e o: opção).
+Landscape: MainActivity `sensorLandscape`; CSS usa a barra completa do PC quando a
+tela é deitada e baixa (≤ 600 px de altura).
+
+Verificado nesta rodada:
+- CI (GitHub Actions) compilou o Kotlin novo e gerou os 2 APKs.
+- Playwright com pontes SIMULADAS (`/home/claude/work/mock4.js`): as 165 funções e as
+  13 telas abrem sem erro de JavaScript; prévias em `/home/claude/work/prev4/`.
+NÃO verificado: nada rodou num aparelho (FPS, painel, Assistente, limpeza real,
+widget, bloco, jobs). Assistente depende do texto dos botões de cada fabricante.
 
 ## Verificado
 - `node --check` em todos os JS: ok.

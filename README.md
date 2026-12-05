@@ -128,3 +128,17 @@ Para regerar o PDF depois de mudar o texto do guia: `python3 tools/gerar_guia_pd
 | Dev | tudo + DEVMODE (chave mestre) |
 
 Para mudar: `FEATURES` em `assets/js/license.js`.
+
+## Versão 4.0
+- **Limpeza** (Signature): análise real do armazenamento com categorias, duplicados por hash,
+  APKs instalados, miniaturas, pastas vazias, downloads antigos, arquivos grandes; cache dos apps
+  pelo sistema (Android 11+) ou app por app pelo Orbit Assistente. Valor liberado medido.
+- **Monitor** (Premium): painel flutuante por cima dos jogos (FPS por captura de tela, Hz, RAM,
+  CPU, temperatura, bateria, ping, rede), mira, tela sempre ligada, sessões de jogo e quedas.
+- **Automação** (Premium): limpeza agendada, otimizar ao carregar, pouco espaço, relatório
+  semanal, lembrete de reiniciar, RAM a cada 2 h, histórico 24 h, alertas e rotina ao ligar;
+  perfis Dia/Jogo/Viagem/Noite; bloco nas configurações rápidas, widget e atalhos no ícone.
+- **Boost profundo**: no Android 14+ o sistema não deixa apps fecharem outros apps; o Orbit
+  Assistente (Acessibilidade) toca em "Forçar parada" por você.
+- O app abre deitado, com o layout de PC.
+
