@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_boost"
+        android:shortcutId="boost"
+        android:shortcutLongLabel="@string/sc_boost_l"
+        android:shortcutShortLabel="@string/sc_boost">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.orbit.optimizer.MainActivity"
+            android:targetPackage="com.orbit.optimizer">
+            <extra android:name="page" android:value="boost" />
+            <extra android:name="run" android:value="boost" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_clean"
+        android:shortcutId="clean"
+        android:shortcutLongLabel="@string/sc_clean_l"
+        android:shortcutShortLabel="@string/sc_clean">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.orbit.optimizer.MainActivity"
+            android:targetPackage="com.orbit.optimizer">
+            <extra android:name="page" android:value="clean" />
+            <extra android:name="run" android:value="scan" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_monitor"
+        android:shortcutId="monitor"
+        android:shortcutLongLabel="@string/sc_monitor_l"
+        android:shortcutShortLabel="@string/sc_monitor">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.orbit.optimizer.MainActivity"
+            android:targetPackage="com.orbit.optimizer">
+            <extra android:name="page" android:value="monitor" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_game"
+        android:shortcutId="game"
+        android:shortcutLongLabel="@string/sc_game_l"
+        android:shortcutShortLabel="@string/sc_game">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.orbit.optimizer.MainActivity"
+            android:targetPackage="com.orbit.optimizer">
+            <extra android:name="page" android:value="game" />
+        </intent>
+    </shortcut>
+</shortcuts>
