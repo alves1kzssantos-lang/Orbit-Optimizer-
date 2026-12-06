@@ -3,7 +3,7 @@
    vídeo → entrada animada → menu
    ========================================================= */
 
-var APP_VERSION = '4.0';
+var APP_VERSION = '4.1';
 
 /* ---------- vídeo de abertura ---------- */
 var vid = $('loadvid'), skip = $('skip'), entered = false;

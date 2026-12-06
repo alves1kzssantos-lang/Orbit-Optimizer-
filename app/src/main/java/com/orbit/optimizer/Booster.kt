@@ -53,6 +53,6 @@ object Booster {
 
     /** Texto curto do resultado para toast, bloco e notificação. */
     fun summary(r: JSONObject): String =
-        if (r.optBoolean("limited")) "Android 14+: use o Assistente para fechar apps"
+        if (r.optBoolean("limited")) "Android 14+: use o Boost profundo na tela Boost"
         else "+" + Sys.fmt(r.optLong("freed")) + " de RAM livre · " + r.optInt("apps") + " apps verificados"
 }

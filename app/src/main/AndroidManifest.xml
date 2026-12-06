@@ -113,30 +113,9 @@
             </intent-filter>
         </service>
 
-        <!-- Conta notificações por app (não lê o conteúdo) -->
-        <service
-            android:name=".NotifCounterService"
-            android:exported="true"
-            android:label="@string/listener_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
-        <!-- Orbit Assistente: Boost profundo e limpeza de cache app por app (Acessibilidade) -->
-        <service
-            android:name=".AssistService"
-            android:exported="true"
-            android:label="@string/assist_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/assist_service" />
-        </service>
+        <!-- Assistente (Acessibilidade) e contador de notificações ficam FORA deste APK:
+             o Play Protect do Brasil bloqueia a instalação de APKs baixados que declaram
+             Acessibilidade ou acesso às notificações. -->
 
         <receiver
             android:name=".BootReceiver"

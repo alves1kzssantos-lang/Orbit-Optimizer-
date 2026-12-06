@@ -168,7 +168,7 @@ var CATS = [
     ['Reduzir fundo', 'Opções do desenvolvedor', 's:dev'],
     ['Modo ultra', 'Boost + cache', 'a:optimize'],
     ['Boost pós-update', 'Após atualizar o sistema', 'o:boot.update'],
-    ['Limpar cache de todos os apps', 'Pelo sistema ou Assistente', 'p:clean.appcache']]],
+    ['Limpar cache de todos os apps', 'Pelo sistema ou app por app', 'p:clean.appcache']]],
   ['thermal', 'Térmico', [
     ['Temperatura ao vivo', 'Bateria e sistema', 'i:therm'],
     ['Alerta térmico', 'Avisa aquecimento', 'o:alert.heat'],

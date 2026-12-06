@@ -191,7 +191,8 @@ class MonitorOverlay(private val ctx: Context, private val listener: Listener) {
         btnFps = btn("FPS") { listener.onToggleFps() }
         btnCross = btn("MIRA") { listener.onToggleCross() }
         btn("ORBIT") { listener.onOpenApp() }
-        btn("✕") { listener.onClose() }
+        btn("OCULTAR") { setMini(true) }
+        btn("DESLIGAR") { listener.onClose() }
         p.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(7f) })
         return p
     }
@@ -199,6 +200,16 @@ class MonitorOverlay(private val ctx: Context, private val listener: Listener) {
     fun setExpanded(open: Boolean) {
         expanded = open
         panel?.visibility = if (open) View.VISIBLE else View.GONE
+        root?.post { params?.let { clamp(it) }; relayout() }
+    }
+
+    private var mini = false
+
+    /** Painel recolhido: só a bolinha verde fica na tela; tocar nela abre de novo. */
+    fun setMini(m: Boolean) {
+        mini = m
+        for (tv in chips.values) tv.visibility = if (m) View.GONE else View.VISIBLE
+        if (m) { expanded = false; panel?.visibility = View.GONE; msg?.visibility = View.GONE }
         root?.post { params?.let { clamp(it) }; relayout() }
     }
 
@@ -381,7 +392,10 @@ class MonitorOverlay(private val ctx: Context, private val listener: Listener) {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (moved && !locked) listener.onMoved(p.x, p.y)
-                    else if (!moved) { setExpanded(!expanded); listener.onExpanded(expanded) }
+                    else if (!moved) {
+                        if (mini) setMini(false)
+                        else { setExpanded(!expanded); listener.onExpanded(expanded) }
+                    }
                 }
             }
             return true

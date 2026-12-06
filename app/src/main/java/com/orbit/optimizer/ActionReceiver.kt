@@ -27,7 +27,7 @@ class ActionReceiver : BroadcastReceiver() {
             if (Booster.limited) {
                 // Android 14+: só o Assistente consegue fechar outros apps
                 if (AssistService.startDefault(app, "stop")) toast(app, "Orbit Assistente: fechando apps em segundo plano…")
-                else toast(app, "Android 14+: ligue o Orbit Assistente na tela Boost para fechar apps")
+                else toast(app, "Android 14+: abra a tela Boost do Orbit e use o Boost profundo")
                 return
             }
             val r = Booster.run(app, withOwnCache = true)

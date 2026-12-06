@@ -185,13 +185,13 @@ var Clean = (function () {
     html += '<div class="acts">';
     if (p.api >= 30) html += '<button class="btnp sm" id="clSys">Limpar cache (sistema)</button>';
     else if (p.api >= 26 && s.reclaimable > 0) html += '<button class="btnp sm" id="clAlloc">Pedir ao Android: ' + fmtBytes(s.reclaimable) + '</button>';
-    html += '<button class="btng" id="clDeep">App por app (Assistente)</button></div>';
+    html += '<button class="btng" id="clDeep">App por app (guiado)</button></div>';
     var apps = ac && ac.apps ? ac.apps.slice(0, 8) : [];
     if (apps.length) html += '<div class="applist" style="margin-top:8px">' + apps.map(function (a) {
       return '<div class="row"><div class="an"><b>' + esc(a.label) + '</b><span>' + fmtBytes(a.cache) + ' de cache</span></div><button class="btng sm" data-pkg="' + esc(a.pkg) + '" data-act="open">Abrir</button></div>';
     }).join('') + '</div>';
-    html += note(p.api >= 30 ? 'O botão do sistema limpa a pasta de cache externa de todos os apps de uma vez (o Android confirma). O cache interno de cada app só sai pelo Assistente, que toca em "Limpar cache" na tela de cada app.'
-      : 'No Android 8–10 o Orbit pede ao sistema para apagar cache acima da reserva dele. O Assistente limpa o cache interno de cada app.');
+    html += note(p.api >= 30 ? 'O botão do sistema limpa a pasta de cache externa de todos os apps de uma vez (o Android confirma). O cache interno de cada app sai app por app: o Orbit abre a tela de cada um e você toca em "Limpar cache".'
+      : 'No Android 8–10 o Orbit pede ao sistema para apagar cache acima da reserva dele. O botão guiado abre a tela de cada app para limpar o cache interno.');
     el.innerHTML = html;
     if ($('clSys')) $('clSys').onclick = sysClear;
     if ($('clAlloc')) $('clAlloc').onclick = allocClear;

@@ -83,16 +83,11 @@ Object.assign(INFO, {
   } },
 
   notifs: { t: 'Quem mais notifica', native: true, run: function () {
-    Perms.load();
-    if (!Perms.cur.listener) return Sheet.body(Perms.rows(['listener']) + note('Depois de liberar, o Orbit começa a contar. O texto das notificações não é lido nem guardado.'));
-    var r = Native.get('notifCounts') || { apps: [] };
-    if (!r.apps.length) return Sheet.body('<div class="empty">Contando desde que você liberou. Volte daqui a algumas horas.</div>');
-    var max = r.apps[0].week || 1;
-    Sheet.body(r.apps.map(function (a) {
-      return '<div class="nrow"><div class="an"><b>' + esc(a.label) + '</b><span>' + a.today + ' hoje · ' + a.week + ' em ' + r.days + ' dia(s)</span><i style="width:' + Math.max(3, a.week / max * 100) + '%"></i></div>' +
-        '<button class="btng sm" data-npkg="' + esc(a.pkg) + '">Silenciar</button></div>';
-    }).join('') + '<button class="btng" style="margin-top:10px" id="nfClear">Limpar todas as notificações agora</button>' + note('"Silenciar" abre as notificações do app no Android, onde dá para desligar só as categorias chatas.'));
-    $('nfClear').onclick = function () { toast(Native.act('clearNotifs') ? 'Notificações limpas' : 'Não foi possível'); };
+    var r = Native.get('usageToday');
+    Sheet.body('<div class="muted" style="line-height:1.6">O contador automático de notificações foi tirado do APK: o Play Protect bloqueia a instalação de apps baixados que pedem acesso às notificações. Abaixo, os apps que você mais usou hoje — os que mais costumam notificar. Toque para silenciar as categorias chatas.</div>' +
+      '<div class="applist" style="margin-top:8px">' + (r && r.usage ? r.apps.slice(0, 15).map(function (a) {
+        return '<div class="row"><div class="an"><b>' + esc(a.label) + '</b><span>' + fmtDuration(a.ms) + ' hoje</span></div><button class="btng sm" data-npkg="' + esc(a.pkg) + '">Silenciar</button></div>';
+      }).join('') : Perms.rows(['usage'])) + '</div><button class="btng" style="margin-top:10px" onclick="Native.openSettings(\'notifications\')">Abrir notificações do Android</button>');
   } },
 
   audio: { t: 'Teste de fone', native: true, live: function () {
@@ -169,7 +164,7 @@ Object.assign(ACTIONS, {
   hibernate: function () {
     if (needPro('Hibernar apps')) return;
     var r = Native.get('hibernate') || {};
-    if (r.limited) return Sheet.open('Hibernar apps', '<div class="warnbox">No Android 14+ nenhum app pode fechar outros apps. Use o Boost profundo (Orbit Assistente) ou a tela "Apps não usados" do Android, que pausa apps parados.</div><div class="acts"><button class="btnp" onclick="Sheet.close();Boost4.deepOpen(\'stop\')">Boost profundo</button><button class="btng" onclick="Native.act(\'openUnusedApps\')">Apps não usados</button></div>');
+    if (r.limited) return Sheet.open('Hibernar apps', '<div class="warnbox">No Android 14+ nenhum app pode fechar outros apps. Use o Boost profundo (app por app) ou a tela "Apps não usados" do Android, que pausa apps parados.</div><div class="acts"><button class="btnp" onclick="Sheet.close();Boost4.deepOpen(\'stop\')">Boost profundo</button><button class="btng" onclick="Native.act(\'openUnusedApps\')">Apps não usados</button></div>');
     if (!r.usage) { Perms.load(); return Sheet.open('Hibernar apps', Perms.rows(['usage']) + note('Com o Acesso ao uso o Orbit sabe quem está parado há 3+ dias.')); }
     Sheet.open('Hibernar apps', '<div class="bigval">' + r.apps + '<small> apps parados encerrados</small></div>' + note('Apps sem uso há 3 dias ou mais tiveram os processos em segundo plano encerrados.') +
       '<button class="btng" onclick="Native.act(\'openUnusedApps\')">Abrir "Apps não usados" do Android</button>');

@@ -54,6 +54,13 @@ class MainActivity : Activity() {
                     true
                 } else false
             }
+
+            // Se o Android fechar o motor da tela em segundo plano (falta de memória),
+            // o app não pode cair junto: recria a tela e continua.
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                try { recreate() } catch (_: Exception) {}
+                return true
+            }
         }
 
         web.webChromeClient = object : WebChromeClient() {
@@ -141,6 +148,10 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        // Voltar fecha janelas/telas internas; na tela inicial só manda o app para o
+        // segundo plano (não encerra o Orbit nem o monitor).
+        web.evaluateJavascript("window.orbitBack?orbitBack():false") { r ->
+            if (r != "true") moveTaskToBack(true)
+        }
     }
 }

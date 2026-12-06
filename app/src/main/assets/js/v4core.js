@@ -183,9 +183,16 @@ window.orbitGo = function (page, run) {
   if (!page || !$('app').classList.contains('on')) { window._pendingGo = [page, run]; return; }
   Sheet.close();
   setPage(page);
-  if (run === 'boost') setTimeout(function () { if (Perms.load().limited) Boost4.deepOpen(); else $('boostbtn').click(); }, 500);
+  if (run === 'boost') setTimeout(function () { if (Perms.load().limited) Boost4.deepOpen('stop'); else $('boostbtn').click(); }, 500);
   if (run === 'scan' && typeof Clean !== 'undefined') setTimeout(Clean.scan, 500);
   if (run === 'assist') setTimeout(function () { Boost4.assistResult(); }, 600);
+};
+/** Botão voltar do Android: fecha janela/tela aberta; senão o app vai para o 2º plano. */
+window.orbitBack = function () {
+  if (Sheet.isOpen()) { Sheet.close(); return true; }
+  var fs = $('fs'); if (fs && fs.classList.contains('show')) { $('fsClose').click(); return true; }
+  if (typeof curPage !== 'undefined' && curPage !== 'home') { setPage('home'); return true; }
+  return false;
 };
 window.orbitResume = function () {
   Perms.load();

@@ -240,7 +240,7 @@ class MonitorService : Service(), MonitorOverlay.Listener {
     override fun onBoost() {
         h.post {
             if (Booster.limited) {
-                main.post { overlay?.flash("Android 14+: Boost profundo só pelo Assistente (tela Boost)") }
+                main.post { overlay?.flash("Android 14+: use o Boost profundo na tela Boost") }
                 return@post
             }
             val r = Booster.run(this, except = setOfNotNull(fg), withOwnCache = true)

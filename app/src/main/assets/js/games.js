@@ -117,51 +117,37 @@ var Boost4 = (function () {
     var el = $('bxDeep'); if (!el) return;
     if (!Native.hasPro) { el.innerHTML = note('O Boost profundo funciona no app Android.'); return; }
     var p = Perms.load();
-    var info = Native.get('boostInfo') || {};
-    var html = '';
-    if (p.limited) html += '<div class="warnbox">Seu Android (14 ou mais novo) não deixa nenhum app fechar outros apps direto. O Boost normal aqui só limpa o Orbit. Para fechar apps de verdade, use o <b>Boost profundo</b>: o Orbit Assistente abre cada app nas Configurações e toca em "Forçar parada" por você.</div>';
-    else html += '<div class="muted" style="line-height:1.5">O Boost normal fecha só o que o Android deixa. O Boost profundo usa "Forçar parada" em cada app: libera mais, mas o app perde o que estava aberto e não recebe notificações até você abrir de novo.</div>';
-    html += Perms.rows(['assist', 'usage']);
-    if (!p.assist) html += note('Se aparecer "Configuração restrita" ao ligar o Assistente: abra Configurações > Apps > Orbit Optimizer > ⋮ (três pontos) > "Permitir configurações restritas" e tente de novo.') +
-      '<button class="btng sm" data-perm="appInfo" style="margin-top:8px">Abrir a tela do Orbit nas Configurações</button>';
+    var html = p.limited
+      ? '<div class="warnbox">Seu Android (14 ou mais novo) não deixa nenhum app fechar outros apps direto. O Boost profundo te leva app por app na tela do sistema: é só tocar em "Forçar parada" e voltar.</div>'
+      : '<div class="muted" style="line-height:1.5">O Boost normal fecha o que o Android deixa. O Boost profundo te leva na tela de cada app para "Forçar parada" ou "Limpar cache": libera mais, mas o app perde o que estava aberto.</div>';
+    html += Perms.rows(['usage']);
     html += '<div class="acts" style="margin-top:12px"><button class="btnp" id="bxGo">Boost profundo</button><button class="btng" id="bxCache">Limpar cache dos apps</button></div>';
-    if (info.last && info.last.at) html += note('Último boost: ' + fmtBytes(info.last.freed) + ' livres em ' + dayHour(info.last.at) + (info.last.limited ? ' (Android 14+: sem efeito em outros apps)' : ''));
     el.innerHTML = html;
     $('bxGo').onclick = function () { deepOpen('stop'); };
     $('bxCache').onclick = function () { deepOpen('cache'); };
   }
 
+  /** Modo guiado: abre a tela de cada app no sistema; o usuário toca no botão. */
   function deepOpen(m) {
     mode = m || 'stop';
     if (!Native.hasPro) return toast('Funciona no app Android');
-    var p = Perms.load();
-    if (!p.assist || !p.assistConnected) {
-      Sheet.open('Ligar o Orbit Assistente', '<div class="muted" style="line-height:1.6">O Assistente faz por você o que você faria à mão em cada app: ' + (mode === 'cache' ? 'Armazenamento → "Limpar cache"' : '"Forçar parada"') + '. Ele só age quando você manda aqui e nunca toca em "Limpar dados" ou "Desinstalar".</div>' +
-        Perms.rows(['assist']) + note('1) Toque em Liberar · 2) Toque em "Orbit Assistente" · 3) Ative. Se aparecer "Configuração restrita": Configurações > Apps > Orbit Optimizer > ⋮ > "Permitir configurações restritas".') +
-        '<button class="btng sm" data-perm="appInfo" style="margin-top:8px">Abrir a tela do Orbit nas Configurações</button>');
-      return;
-    }
     var r = Native.get('assistList', mode) || [];
-    items = r;
-    Sheet.open(mode === 'cache' ? 'Limpar cache de cada app' : 'Boost profundo',
-      '<div class="muted" style="margin-bottom:8px">' + (mode === 'cache' ? 'Apps com mais cache primeiro. Marcados: acima de 2 MB.' : 'Apps usados nos últimos 3 dias. Mensagens, ligações, alarme e música vêm desmarcados.') + '</div>' +
-      '<div class="acts" style="margin-bottom:6px"><button class="btng sm" id="dpAll">Marcar todos</button><button class="btng sm" id="dpNone">Nenhum</button></div>' +
-      '<div class="applist" id="dpList">' + r.map(function (a, i) {
-        return '<label class="row dprow"><input type="checkbox" data-dp="' + i + '"' + (a.pre ? ' checked' : '') + '><div class="an"><b>' + esc(a.label) + '</b><span>' +
-          (mode === 'cache' ? (a.cache != null ? fmtBytes(a.cache) + ' de cache' : 'cache: precisa do Acesso ao uso') : (a.last ? 'usado ' + dayHour(a.last) : 'sem uso recente')) +
-          (a['protected'] ? ' · protegido' : '') + '</span></div></label>';
-      }).join('') + '</div>' +
-      note('Não mexa no celular enquanto o Assistente trabalha (~' + (mode === 'cache' ? '4' : '2') + ' s por app). Para parar, volte para a tela inicial.') +
-      '<button class="optbtn" id="dpRun">Começar</button>');
-    $('dpAll').onclick = function () { document.querySelectorAll('[data-dp]').forEach(function (c) { c.checked = true; }); };
-    $('dpNone').onclick = function () { document.querySelectorAll('[data-dp]').forEach(function (c) { c.checked = false; }); };
-    $('dpRun').onclick = function () {
-      var pk = [];
-      document.querySelectorAll('[data-dp]').forEach(function (c) { if (c.checked) pk.push(items[+c.dataset.dp].pkg); });
-      if (!pk.length) return toast('Marque pelo menos um app');
-      if (!Native.act('assistRun', mode, JSON.stringify(pk))) return toast('O Assistente está ocupado ou desligado');
-      Sheet.close();
-      toast('Assistente começando: ' + pk.length + ' apps');
+    items = r.filter(function (a) { return !a['protected']; });
+    var cache = mode === 'cache';
+    Sheet.open(cache ? 'Limpar cache app por app' : 'Boost profundo',
+      '<div class="muted" style="line-height:1.55;margin-bottom:8px">Toque em <b>Abrir</b> → no sistema toque em <b>' + (cache ? 'Armazenamento → Limpar cache' : 'Forçar parada → OK') + '</b> → volte. O app fica marcado ✓.' +
+      (cache ? ' Os com mais cache vêm primeiro.' : ' Os usados por último vêm primeiro; mensagens, ligações e alarme ficaram fora.') + '</div>' +
+      '<div class="applist" id="dpList">' + (items.map(function (a, i) {
+        return '<div class="row dprow" id="dp' + i + '"><div class="an"><b>' + esc(a.label) + '</b><span>' +
+          (cache ? (a.cache != null ? fmtBytes(a.cache) + ' de cache' : 'libere o Acesso ao uso para ver o cache') : (a.last ? 'usado ' + dayHour(a.last) : 'sem uso recente')) +
+          '</span></div><button class="btnp sm" data-dpo="' + i + '">Abrir</button></div>';
+      }).join('') || '<div class="empty">Nenhum app na lista.</div>') + '</div>' +
+      note('Sem root, o Android só deixa fechar outro app pela tela dele no sistema. O Orbit abre a tela certa e marca o que você já fez.'));
+    $('dpList').onclick = function (e) {
+      var b = e.target.closest('[data-dpo]'); if (!b) return;
+      var a = items[+b.dataset.dpo];
+      Native.act('openApp', a.pkg);
+      b.textContent = 'Feito ✓'; b.className = 'btng sm';
     };
   }
 
